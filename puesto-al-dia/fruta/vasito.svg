@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+<defs>
+<pattern id="trama" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><circle cx="1.2" cy="1.2" r=".86" fill="#093f36" opacity=".52"/></pattern>
+<pattern id="puntos" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><circle cx="1.2" cy="1.2" r=".86" fill="#a70b29" opacity=".52"/></pattern>
+<g id="papaya">
+<path fill="#ff712d" stroke="#9a2d13" stroke-width="1.55" d="M-15-8-5-16 14-13 16 6 9 14-12 12Z"/>
+<path fill="#ffae37" d="M-14-8-5-15 13-12 5-5Z"/>
+<path fill="#e73a16" d="M6-5 13-12 15 5 8 13Z"/>
+<path fill="none" stroke="#9a2d13" stroke-width="1.15" d="M-15-8 6-5 14-13M6-5 9 14"/>
+<path fill="#fffdeb" d="M-11-6 0-4-8-3-10 6Z"/>
+<path fill="url(#trama)" d="M-9 10 4 6 6 12Z"/></g>
+<g id="melon">
+<path fill="#b8e752" stroke="#50702f" stroke-width="1.55" d="M-15-8-5-16 14-13 16 6 9 14-12 12Z"/>
+<path fill="#ecf48b" d="M-14-8-5-15 13-12 5-5Z"/>
+<path fill="#6db950" d="M6-5 13-12 15 5 8 13Z"/>
+<path fill="none" stroke="#50702f" stroke-width="1.15" d="M-15-8 6-5 14-13M6-5 9 14"/>
+<path fill="#fffdeb" d="M-11-6 0-4-8-3-10 6Z"/>
+<path fill="url(#trama)" d="M-9 10 4 6 6 12Z"/></g>
+<g id="pina">
+<path fill="#ffda34" stroke="#a55d0f" stroke-width="1.55" d="M-15-8-5-16 14-13 16 6 9 14-12 12Z"/>
+<path fill="#fff584" d="M-14-8-5-15 13-12 5-5Z"/>
+<path fill="#f59710" d="M6-5 13-12 15 5 8 13Z"/>
+<path fill="none" stroke="#a55d0f" stroke-width="1.15" d="M-15-8 6-5 14-13M6-5 9 14"/>
+<path fill="#fffdeb" d="M-11-6 0-4-8-3-10 6Z"/>
+<path fill="url(#trama)" d="M-9 10 4 6 6 12Z"/>
+<path fill="none" stroke="#ef8912" stroke-width="1" d="M2-4-1 8M4-1 2 9"/></g>
+<g id="sandia">
+<path fill="#ff3a35" stroke="#8d1333" stroke-width="1.55" d="M-15-8-5-16 14-13 16 6 9 14-12 12Z"/>
+<path fill="#ff7f58" d="M-14-8-5-15 13-12 5-5Z"/>
+<path fill="#d50f35" d="M6-5 13-12 15 5 8 13Z"/>
+<path fill="none" stroke="#8d1333" stroke-width="1.15" d="M-15-8 6-5 14-13M6-5 9 14"/>
+<path fill="#fffdeb" d="M-11-6 0-4-8-3-10 6Z"/>
+<path fill="url(#trama)" d="M-9 10 4 6 6 12Z"/>
+<path fill="#093f36" d="M1 1Q7 6 2 8 0 8 1 1M-6 4Q-1 8-5 9Z"/></g>
+<g id="rebanada">
+<path fill="#188f59" stroke="#093f36" stroke-width="2.7" d="M-39 13 2-28 41 13Q-2 49-39 13Z"/>
+<path fill="#fff994" d="M-37 12 2-26 39 12Q0 41-37 12Z"/>
+<path fill="#fe3e36" d="M-34 9 2-26 36 9Q1 33-34 9Z"/>
+<path fill="#dc1330" d="M-31 10Q4 27 29 2L36 9Q0 35-31 10Z"/>
+<path fill="#ff936e" d="M-29 7 1-23-9-6-5-10-24 9Z"/>
+<path fill="url(#puntos)" d="M9-13 33 8 13 15Z"/><g transform="translate(-18 7) rotate(28) scale(1)">
+<path fill="#093f36" d="M0-4Q5 4 0 4-4 4 0-4Z"/></g><g transform="translate(-8 -2) rotate(20) scale(1)">
+<path fill="#093f36" d="M0-4Q5 4 0 4-4 4 0-4Z"/></g><g transform="translate(-3 11) rotate(0) scale(1)">
+<path fill="#093f36" d="M0-4Q5 4 0 4-4 4 0-4Z"/></g><g transform="translate(9 -4) rotate(-33) scale(1)">
+<path fill="#093f36" d="M0-4Q5 4 0 4-4 4 0-4Z"/></g><g transform="translate(16 7) rotate(-18) scale(1)">
+<path fill="#093f36" d="M0-4Q5 4 0 4-4 4 0-4Z"/></g></g>
+<g id="corona">
+<path fill="#207951" stroke="#093f36" stroke-width="2.4" d="M0 0Q-29-12-35-29L-22-22-31-50Q-13-37-8-23L-4-49Q9-31 0 0Z"/>
+<path fill="#94cb33" d="M-28-43-13-29-3-5ZM-5-34-6-11-2-25ZM-27-22-16-16-7-7Z"/></g>
+<clipPath id="vaso">
+<path fill="#093f36" d="M60 49Q120 74 180 49L165 142Q120 162 75 142Z"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path fill="#093f36" d="M25 144q9-10 79-8l70-3 38 5-12 2q24 0 26 7-14 8-57 9l19 2q-24 6-88 1l-33 2 13-4q-57-1-65-8Z"/><g transform="translate(0 3) scale(1 .98)">
+<use href="#corona" transform="translate(67 87) rotate(-17) scale(1.35)"/>
+<path fill="#ffedab" stroke="#093f36" stroke-width="3.2" d="M60 49Q120 74 180 49L165 142Q120 162 75 142Z"/><ellipse fill="#d3f2df" cx="120" cy="49" rx="62" ry="14" stroke="#093f36" stroke-width="3"/><g clip-path="url(#vaso)">
+<use href="#papaya" transform="translate(86 131) rotate(14) scale(1.46)"/>
+<use href="#pina" transform="translate(123 132) rotate(-10) scale(1.49)"/>
+<use href="#sandia" transform="translate(159 121) rotate(15) scale(1.28)"/>
+<use href="#melon" transform="translate(89 101) rotate(-8) scale(1.35)"/>
+<use href="#papaya" transform="translate(133 99) rotate(14) scale(1.32)"/>
+<use href="#pina" transform="translate(166 89) rotate(18) scale(1.2)"/>
+<use href="#pina" transform="translate(72 71) rotate(18) scale(1.05)"/>
+<use href="#sandia" transform="translate(107 70) rotate(-24) scale(1.36)"/>
+<use href="#melon" transform="translate(145 68) rotate(-14) scale(1.33)"/></g><ellipse fill="#ffc226" cx="120" cy="47" rx="59" ry="13"/>
+<use href="#melon" transform="translate(91 34) rotate(-23) scale(1.15)"/>
+<use href="#papaya" transform="translate(125 23) rotate(9) scale(1.11)"/>
+<use href="#pina" transform="translate(156 40) rotate(11) scale(1.25)"/>
+<use href="#sandia" transform="translate(112 42) rotate(-12) scale(1.23)"/>
+<use href="#papaya" transform="translate(74 48) rotate(24) scale(0.74)"/><g clip-path="url(#vaso)">
+<path d="M177 49L162 144Q124 159 87 148Q161 142 159 51Z" fill="#074639" opacity=".26"/>
+<path fill="url(#trama)" d="M178 76L165 147 124 153Q166 134 178 76Z"/>
+<path d="M66 53L77 58 88 145 81 142Z" fill="#fff" opacity=".68"/>
+<path fill="none" stroke="#fffdeb" stroke-width="2.6" d="M81 69l4 18m2 8 1 4M175 65l-5 22"/></g>
+<path fill="none" stroke="#093f36" stroke-width="3.1" d="M60 49L75 142Q120 162 165 142L180 49"/>
+<path fill="none" stroke="#093f36" stroke-width="7" d="M59 48Q59 62 120 63T181 48"/>
+<path fill="none" stroke="#f5ffe9" stroke-width="3.2" d="M59 48Q59 62 120 63T181 48"/>
+<path fill="none" stroke="#093f36" stroke-width="6" d="M75 141Q120 161 165 141"/>
+<path fill="none" stroke="#c8eed5" stroke-width="2.2" d="M75 141Q120 161 165 141"/>
+<use href="#pina" transform="translate(70 137) rotate(-7) scale(1.29)"/>
+<use href="#papaya" transform="translate(42 132) rotate(18) scale(0.99)"/>
+<use href="#rebanada" transform="translate(179 121) rotate(18) scale(1.14)"/></g></g>
+</svg>

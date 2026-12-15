@@ -8,19 +8,45 @@
   const clock = secs => new Date(secs * 1000).toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit',hour12:false});
   const safe = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const labels = {paid:'Simulación confirmada', pending:'En espera', expired:'Venció el enlace'};
+  // Precio y costo quedan congelados al crear un pedido. Los centavos son enteros.
+  const units=['vaso','pieza','bolsa','canasta','kilo','porción','plato'];
+  const artKeys=new Set('oso chamoy bomba fresas bionico vasito sandialoca mango tuna lima pina sandia melon papaya fresa platano pepino jicama naranja manzana uva guayaba flor jicaleta yogur mitades'.split(' '));
+  const menuKey='padmx.leon.menu.4';
+  const isSKU=k=>artKeys.has(k)||/^c[a-f0-9]{10}$/.test(k);
+  const cash=(x,min=0)=>Number.isSafeInteger(x)&&x>=min&&x<=999900;
+  function validItem(v){
+    return Array.isArray(v)&&v.length===9&&typeof v[0]==='string'&&v[0].trim()&&v[0].length<=80&&units.includes(v[1])&&cash(v[2],1)&&artKeys.has(v[3])&&
+      Array.isArray(v[4])&&v[4].length<=12&&v[4].every(x=>typeof x==='string'&&x.trim()&&x.length<=70)&&typeof v[5]==='boolean'&&cash(v[6])&&cash(v[7],v[1]==='vaso'?1:0)&&cash(v[8]);
+  }
+  function verified(o){
+    if(!o||!Object.keys(o).every(k=>isSKU(k)&&validItem(o[k]))||!Object.values(o).some(x=>x[5])||Object.keys(o).length>50)throw Error('El menú no se pudo verificar.');
+    return o;
+  }
+  const selected=(v,size,parts)=>[v[0],v[1],size==='grande'?v[7]:v[2],v[3],parts,true,size==='grande'?v[8]:v[6],v[7],v[8]];
+  const dayOf=s=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(s*1000);
+  const mxVal=s=>{const t=String(s).trim().replace(',','.');return /^\d{1,4}(\.\d{1,2})?$/.test(t)?Math.round(Number(t)*100):NaN;};
+  const inMenu=v=>v[4].length?'preparados':'fruta';
   // La maqueta guarda un registro por folio. No forma parte del transporte WordPress.
   function offline(items, op, args) {
-    const key = 'padmx.ensayos.v3';
+    const key='padmx.leon.pedidos.4';
+    if(op==='save_menu'){
+      const next=verified(JSON.parse(args.menu));
+      localStorage.setItem(menuKey,JSON.stringify(next));
+      return {items:next};
+    }
     let rows;
     try { rows = JSON.parse(localStorage.getItem(key) || '[]'); }
     catch { throw Error('Permite almacenamiento local para probar la demo en este navegador.'); }
     const write = () => localStorage.setItem(key, JSON.stringify(rows));
     const status = row => ({...row, status:row.confirmed_at ? 'paid' : row.expires_at > now() ? 'pending' : 'expired'});
-    if (op === 'list') return rows.slice(0,12).map(status);
+    if (op === 'list') return rows.slice(0,1000).map(status);
     if (op === 'create') {
       const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
-      const row = {order_id:id, quantity:args.quantity, sku:args.sku, currency:'MXN', simulation:true, qr_image:null,
-        amount_cents:items[args.sku][2] * args.quantity, confirmed_at:0, expires_at:now()+900};
+      const v=items[args.sku], parts=JSON.parse(args.parts);
+      if(!v?.[5]||!parts.every(p=>v[4].includes(p))||(!parts.length&&v[4].length))throw Error('Revisa la preparación.');
+      const item=selected(v,args.size,parts);
+      const row = {item,size:args.size,order_id:id, quantity:args.quantity, sku:args.sku, currency:'MXN', simulation:true, qr_image:null,
+        amount_cents:item[2] * args.quantity, confirmed_at:0, expires_at:now()+900};
       rows.unshift(row);
       write();
       return status(row);
@@ -55,14 +81,16 @@
   </svg>`;
   function mount(root) {
     const cfg = JSON.parse(root.dataset.padmx);
-    const items = cfg.items;
+    let items=cfg.items,defaults=cfg.items;
+    if(cfg.local)try{items=verified(JSON.parse(localStorage.getItem(menuKey))||items);}catch{items=defaults;}
     const base = (cfg.local ? location.href : cfg.base).split('#')[0];
     const url = row => `${base}#pedido=${row.order_id}`;
     const loyaltyUrl = `${base}#pilon`;
     const orderId = () => new URLSearchParams(location.hash.slice(1)).get('pedido');
     const cardOnly = () => location.hash === '#pilon' || (!cfg.merchant && orderId() === null);
     const stampKey = `padmx.pilon.v2.${cfg.local?'demo-v3':new URL(cfg.endpoint).pathname}.`;
-    let sku='mango', quantity=1, active='', busy=false, rows=[], timer=0, watch=0;
+    let sku='', size='unico', parts=[], category='preparados', query='', day=dayOf(now());
+    let draftId='', message='', quantity=1, active='', busy=false, rows=[], timer=0, watch=0;
     let nonce='', freshStamp=false;
     const post = async (op,args={}) => {
       const answer = await fetch(cfg.endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',
@@ -81,6 +109,7 @@
       if (!data.nonce || typeof data.merchant!=='boolean') throw Error('No pudimos abrir la sesión de prueba.');
       nonce=data.nonce;
       cfg.merchant=data.merchant;
+      items=verified(data.items);defaults=verified(data.defaults);
     }
     async function request(op,args={}) {
       if (cfg.local) return offline(items,op,args);
@@ -93,8 +122,8 @@
     }
     const valid = r => {
       if (!r || !eid(r.order_id) || r.simulation !== true || r.currency !== 'MXN' ||
-          !Number.isInteger(r.quantity) || r.quantity<1 || r.quantity>9 || !Object.hasOwn(items,r.sku) ||
-          !Number.isInteger(r.amount_cents) || r.amount_cents!==items[r.sku][2]*r.quantity || !Object.hasOwn(labels,r.status)) {
+          !Number.isInteger(r.quantity) || r.quantity<1 || r.quantity>9 || !isSKU(r.sku)||!validItem(r.item)||!['chico','grande','unico'].includes(r.size) ||
+          !Number.isInteger(r.amount_cents) || r.amount_cents!==r.item[2]*r.quantity || !Object.hasOwn(labels,r.status)) {
         throw Error('El pedido no se pudo verificar. Solicita otro enlace de prueba.');
       }
       return r;
@@ -168,10 +197,11 @@
   </g>
 </svg>`;
     const image=(id)=>`<img src="${safe(cfg.assets+id+'.svg')}" alt="" draggable="false" width="240" height="170">`;
-    const unit=(id,n)=>items[id][1]+(n===1?'':'s');
+    const unit=(v,n,sz)=> (v[1]==='porción'&&n>1?'porciones':v[1]+(n===1?'':'s'))+(sz&&sz!=='unico'?' '+sz+(n===1?'':'s'):'');
     const button=(act,label,css='link',props='')=>`<button type="button" class="pd-${css}" data-act="${act}" ${props}>${label}</button>`;
     const home=()=>cfg.merchant?`<a class="pd-return" href="#puesto">${icon('left',17)}Volver al puesto</a>`:'';
     const pilot=cfg.local?`<a href="./cobro/demo.html" class="pd-codi">CoDi ${icon('out',17)}</a>`:'';
+    const bill=()=>selected(items[sku],size,parts);
     let view='puesto',filter='all',opened=false;
     root.innerHTML=`<div class="pd-awning"></div><div class="pd-top"></div><div class="pd-area"></div>
         <div class="pd-err" role="alert"></div><div class="pd-alert" aria-live="polite" role="status" aria-atomic="true"></div>
@@ -198,41 +228,171 @@
         ${cfg.merchant&&view!=='cliente'?`<nav aria-label="Puesto al Día">${tab('puesto','shop','Mostrador')}${tab('pedidos','paper','Pedidos')}${tab('pilon','gift','El Pilón')}${pilot}</nav>`:''}
         <span class="pd-mode">${icon('demo',17)} Simulación</span></div>`;
     }
+
+    const tints={flor:"#ffe2a3",jicaleta:"#ffcbc3",yogur:"#ece1ff",mitades:"#ffe09b",oso:'#d9edb2',bomba:'#ffdaad',chamoy:'#ffce9b',fresas:'#ffd4d5',bionico:'#f2d9f2',vasito:'#d3eee4',sandialoca:'#ffcaca',pina:'#e9efac',sandia:'#ffd0c1',naranja:'#ffe0b7',fresa:'#ffced5',papaya:'#ffdab7',melon:'#f8e6a6',pepino:'#d7eea7',jicama:'#f9e1c0',uva:'#e7d5ed',manzana:'#f7c8c2',guayaba:'#ffe9bb',mango:'#ffde99',tuna:'#ffd5ce',lima:'#dfecab',platano:'#d3eac9'};
+    const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const visible=()=>Object.keys(items).filter(k=>items[k][5]);
+    function choose(k){
+      sku=k;parts=[...items[k][4]];size=items[k][1]==='vaso'?'chico':'unico';category=inMenu(items[k]);
+    }
     function tabs(){
-      return Object.entries(items).map(([k,[name,u,c]])=>`<button type="button" class="pd-fruit pd-${k}" data-act="fruit" data-code="${k}" aria-pressed="${sku===k}">
-        <span class="pd-art">${image(k)}</span><span class="pd-checked">${icon('check',17)}</span>
-        <span class="pd-label">${safe(name)}</span><span class="pd-price"><strong>${money(c)}</strong> / ${u}</span>
-      </button>`).join('');
+      const pool=visible().filter(k=>inMenu(items[k])===category&&plain(items[k][0]).includes(plain(query.trim())));
+      return pool.map(k=>{
+        const [name,u,c,a]=items[k];
+        return `<button type="button" class="pd-fruit pd-${a}" style="--tint:${tints[a]}" data-act="fruit" data-code="${k}" aria-pressed="${sku===k}">
+        <span class="pd-art">${image(a)}</span><span class="pd-checked">${icon('check',17)}</span>
+        <span class="pd-label">${safe(name)}</span><span class="pd-price"><strong>${money(c)}</strong> / ${u==='vaso'?'chico':u}</span>
+        </button>`;
+      }).join('')||`<p class="mx-nada">No hay coincidencias en esta sección.</p>`;
     }
     const amount=(v)=>`<span class="pd-money">${money(v)} <small>MXN</small></span>`;
-    function line(k,n){
-      return `<div class="pd-line"><span><strong>${safe(items[k][0])}</strong><small>${n} ${unit(k,n)} × ${money(items[k][2])}</small></span><b>${money(n*items[k][2])}</b></div>`;
+    function line(v,n,sz,detail=false){
+      return `<div class="pd-line"><span><strong>${safe(v[0])}</strong><small>${n} ${unit(v,n,sz)} × ${money(v[2])}</small></span><b>${money(n*v[2])}</b></div>`+
+      (detail&&v[4].length?`<p class="mx-receta">${v[4].map(safe).join(' · ')}</p>`:'');
     }
     function ticket(){
-      const q=(a,i,label,off)=>button(a,icon(i,21),'step',`aria-label="${label}" ${off?'disabled':''}`);
-      return `<div class="pd-stub"><h3>${icon('paper',23)}Tu pedido</h3>${line(sku,quantity)}
+      const q=(a,i,label,off)=>button(a,icon(i,21),'step',`aria-label="${label}" ${off?'disabled':''}`), v=items[sku], ready=!v[4].length||parts.length>0;
+      return `<div class="pd-stub"><h3>${icon('paper',23)}Tu pedido</h3>${line(bill(),quantity,size)}
+        ${size!=='unico'?`<div class="mx-sizes" role="group" aria-label="Tamaño del vaso">${['chico','grande'].map((s,i)=>button('size',(i?'Grande':'Chico')+' '+money(v[i?7:2]),'chip',`aria-pressed="${size===s}" data-key="${s}"`)).join('')}</div>`:''}
+        ${v[4].length?`<div class="mx-build"><b>¿Qué le ponemos?</b><div>${v[4].map((x,i)=>button('part',(parts.includes(x)?icon('check',14):icon('plus',14))+safe(x),'chip',`data-key="${i}" aria-pressed="${parts.includes(x)}"`)).join('')}</div><small>${ready?'Quita o agrega al gusto. Precio fijo por tamaño.':'Elige al menos un ingrediente.'}</small></div>`:''}
         <div class="pd-qty"><span>Cantidad</span><div>${q('less','minus','Quitar una unidad',quantity<=1)}<output aria-label="Unidades">${quantity}</output>${q('more','plus','Agregar una unidad',quantity>=9)}</div></div>
-        <div class="pd-total">Total ${amount(quantity*items[sku][2])}</div>
-        ${button('create','Crear pedido '+icon('arrow'),'main')}</div>`;
+        <div class="pd-total">Total ${amount(quantity*bill()[2])}</div>
+        ${button('create','Crear pedido '+icon('arrow'),'main',ready?'':'disabled')}</div>`;
     }
-    const productRows=(list)=>list.length?`<div class="pd-orders">${list.map(r=>`<button type="button" data-act="select" data-id="${r.order_id}" aria-label="Ver pedido ${ref(r)} · ${safe(items[r.sku][0])} · ${labels[r.status]}">
-       <span class="pd-mini pd-${r.sku}">${image(r.sku)}</span>
-       <span class="pd-desc"><b>${safe(items[r.sku][0])}</b><small>${r.quantity} ${unit(r.sku,r.quantity)} · ${ref(r)}</small></span>
+
+    const productRows=(list)=>list.length?`<div class="pd-orders">${list.map(r=>`<button type="button" data-act="select" data-id="${r.order_id}" aria-label="Ver pedido ${ref(r)} · ${safe(r.item[0])} · ${labels[r.status]}">
+       <span class="pd-mini pd-${r.item[3]}" style="--tint:${tints[r.item[3]]}">${image(r.item[3])}</span>
+       <span class="pd-desc"><b>${safe(r.item[0])}</b><small>${r.quantity} ${unit(r.item,r.quantity,r.size)} · ${ref(r)}</small></span>
        <span class="pd-when">${clock(r.confirmed_at||r.expires_at-900)} h</span>
        <span class="pd-state is-${r.status}">${icon(r.status==='paid'?'check':r.status==='pending'?'clock':'close',16)}${{paid:'Confirmado',expired:'Vencido',pending:'En espera'}[r.status]}</span>
        <b class="pd-val">${money(r.amount_cents)}</b>${icon('arrow',18)}</button>`).join('')}</div>`:
        `<div class="pd-empty">${icon('paper',25)} <span>${rows.length?'No hay pedidos con este estado.':'Tu primer pedido aparecerá aquí.'}</span></div>`;
+
     function counter(){
-      
-      return `<div class="pd-layout"><section class="pd-choice"><h2 tabindex="-1">Nuevo pedido</h2>
-        <p class="pd-sub">Elige la fruta y ajusta la cantidad.</p><div class="pd-fruits" role="group" aria-label="Producto">${tabs()}</div></section>
-        <section class="pd-receipt" aria-label="Pedido actual">${ticket()}</section></div>
-        <section class="pd-recent"><div class="pd-hrow"><h3>Pedidos recientes</h3><a href="#pedidos">Ver todos ${icon('arrow',17)}</a></div>${productRows(rows.slice(0,3))}</section>`;
+      if(!items[sku]?.[5])choose(visible()[0]);
+      const cat=(k,s)=>button('category',s,'cat',`data-key="${k}" aria-pressed="${category===k}"`);
+      return `<div class="mx-bar"><h2 tabindex="-1">¿Qué se te antoja?</h2><div>${button('menu','Mi menú · '+(regiones[regionActual()]?.[0]||'Propio'),'manage')}${button('today',icon('paper',17)+'Corte del día','manage')}</div></div>
+      ${message?`<p class="mx-note" role="status">${safe(message)}</p>`:''}
+      <div class="pd-layout mx-layout"><section class="pd-choice">
+        <div class="mx-toolbar"><div>${cat('preparados','Preparados')}${cat('fruta','Fruta fresca')}</div>
+        <input aria-label="Buscar en la sección" type="search" placeholder="Buscar en la sección" maxlength="32" value="${safe(query)}" data-search></div>
+        <div class="pd-fruits" role="group" aria-label="Producto">${tabs()}</div>
+      </section>
+      <section class="pd-receipt" aria-label="Pedido actual">${ticket()}</section></div>
+      <section class="pd-recent"><div class="pd-hrow"><h3>Pedidos recientes</h3><a href="#pedidos">Ver todos ${icon('arrow',17)}</a></div>${productRows(rows.slice(0,3))}</section>`;
     }
+    const toolbar=t=>`<div class="mx-bar"><h2 tabindex="-1">${t}</h2>${button('backshop',icon('left',17)+'Mostrador','manage')}</div>`;
+    const feesKey=()=>`padmx.egresos4.${cfg.local?'practica':cfg.base}.${day}`;
+    const expense=()=>{try{let n=Number(localStorage.getItem(feesKey()));return cash(n)?n:0;}catch{return 0;}};
+    function report(){
+      const paid=rows.filter(r=>r.status==='paid'&&dayOf(r.confirmed_at)===day);
+      let total=0,cost=0,chico=0,grande=0;
+      const group=new Map();
+      paid.forEach(({quantity:n,item:v,size:z,amount_cents:t})=>{
+        const k=JSON.stringify([v[0],v[1],z]);
+        if(!group.has(k))group.set(k,[v[0],unit(v,1,z),0,0,0]);
+        const row=group.get(k); row[2]+=n;row[3]+=t;row[4]+=n*v[6];
+        if(z==='chico')chico+=n;
+        if(z==='grande')grande+=n;
+        total+=t;cost+=n*v[6];
+      });
+      return {total,cost,chico,grande,qty:paid.length,group:[...group.values()],fees:expense()};
+    }
+    function corte(){
+      const r=report(),net=r.total-r.cost-r.fees;
+      const stat=(s,n)=>`<div><small>${s}</small><strong>${n}</strong></div>`;
+      return toolbar('Corte del día')+`<div class="mx-tools"><label>Fecha en León <input type="date" data-day value="${day}" max="${dayOf(now())}"></label>${button('update',icon('refresh',16)+'Actualizar','manage')}${button('csv','Descargar CSV','manage')}</div>
+      <p class="pd-sub">Solo pedidos confirmados de práctica. ${rows.length>=1000?'Corte parcial de los últimos 1,000 pedidos.':''} Precios y costos de ejemplo en MXN.</p>
+      <div class="mx-summary">${stat('Ventas · '+r.qty+(r.qty===1?' pedido':' pedidos'),money(r.total))}${stat('Costo de lo vendido',money(r.cost))}${stat('Otros gastos',money(r.fees))}${stat(net<0?'Pérdida estimada':'Ganancia estimada',money(net))}</div>
+      <div class="mx-bar mx-mini"><h3>${r.chico+r.grande} ${r.chico+r.grande===1?'vaso vendido':'vasos vendidos'}</h3><span>${r.chico} chico${r.chico===1?'':'s'} · ${r.grande} grande${r.grande===1?'':'s'}</span></div>
+      <div class="mx-table"><table><thead><tr>${['Producto','Presentación','Unidades','Ventas','Costo','Margen bruto'].map(x=>`<th>${x}</th>`).join('')}</tr></thead>
+      <tbody>${r.group.map(([name,unit,n,t,c])=>`<tr><th>${safe(name)}</th><td>${safe(unit)}</td><td>${n}</td><td>${money(t)}</td><td>${money(c)}</td><td>${money(t-c)}</td></tr>`).join('')||'<tr><td colspan="6">Aún no hay ventas confirmadas para este día.</td></tr>'}</tbody></table></div>
+      <div class="mx-fees"><label>Otros gastos del día (MXN)<input inputmode="decimal" data-fee value="${(r.fees/100).toFixed(2)}"></label>${button('fee','Guardar gastos','manage')}
+      <p>Incluye aquí solo los gastos que no sumaste al costo por unidad. Se guardan en este navegador. La estimación resta ambos costos a las ventas y no calcula impuestos.</p></div>`;
+    }
+    function exportar(){
+      const r=report(), m=c=>(c/100).toFixed(2);
+      const data=[['Fecha','Producto','Presentación','Cantidad','Ventas MXN','Costos MXN','Margen bruto MXN'],...r.group.map(([n,u,q,v,c])=>[day,n,u,q,m(v),m(c),m(v-c)]),[day,'TOTAL','','',m(r.total),m(r.cost),m(r.total-r.cost)],[day,'Otros gastos MXN',m(r.fees)],[day,'Resultado estimado MXN',m(r.total-r.cost-r.fees)],[day,'Vasos chicos',r.chico],[day,'Vasos grandes',r.grande],[day,'Simulación',rows.length>=1000?'Corte parcial':'Práctica sin dinero']];
+      const text=data.map(row=>row.map(x=>'"'+String(x).replace(/^(?=[=+@\-])/,"'").replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      const url=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));
+      const anchor=document.createElement('a');anchor.href=url;anchor.download='Corte-Puesto-'+day+'.csv';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+    }
+
+
+    const regiones={
+      leon:['León','oso','bomba','chamoy','fresas','bionico','vasito','sandialoca'],
+      cdmx:['Ciudad de México','flor','jicaleta','chamoy','vasito','sandialoca','fresas'],
+      puebla:['Puebla','yogur','mitades','bionico','fresas','vasito']
+    };
+    function regionActual(){
+      const grupo=Object.keys(regiones).find(k=>Object.keys(defaults).filter(id=>defaults[id][4].length).every(id=>items[id][5]===regiones[k].includes(id)));
+      return grupo||'propio';
+    }
+    function selector(){
+      return `<div class="mx-regions" aria-label="Menús precargados">${Object.entries(regiones).map(([k,[name,...choices]])=>
+        `<button data-act="preset" data-key="${k}" type="button" aria-pressed="${regionActual()===k}">${image(choices[0])}<span>${name}<small>${choices.length} preparados</small></span></button>`).join('')}</div>`;
+    }
+    async function applyRegion(k){
+      const [name,...choices]=regiones[k];
+      const data=Object.fromEntries([...choices,...Object.keys(items).filter(id=>!choices.includes(id))].map(id=>{
+        const v=[...items[id]];if(defaults[id]?.[4].length)v[5]=choices.includes(id);return [id,v];
+      }));
+      items=verified((await request('save_menu',{menu:JSON.stringify(data)})).items);
+      choose(choices[0]);quantity=1;query='';message='Menú de '+name+' listo. Conservamos tus precios y recetas.';
+      await render();root.scrollIntoView({block:'start'});
+    }
+
+    function admin(){
+      return toolbar('Mi menú')+`<p class="pd-sub">Elige un menú para activar sus preparados. Conservamos tus precios, tus recetas y los productos que agregaste.</p>${selector()}<div class="mx-tools">${button('add','+ Nuevo producto','manage')}<span>${visible().length} disponibles · ${Object.keys(items).length} en tu menú</span></div>
+        <p class="pd-sub">Cambia las recetas, los precios y tus costos. Puedes ocultar lo que se terminó. ${cfg.local?'Se guarda en este navegador de práctica.':'Se guarda en este WordPress de práctica.'}</p>
+        <div class="mx-list">${Object.entries(items).map(([k,v])=>`<button type="button" data-act="edit" data-code="${k}">
+          ${image(v[3])}<span>${safe(v[0])}<small>${v[5]?money(v[2])+(v[1]==='vaso'?' · '+money(v[7]):' / '+v[1]):'Oculto'}</small></span> ${icon('arrow',18)}</button>`).join('')}</div>`;
+    }
+    function editor(id){
+      draftId=id;
+      const v=items[id]||['','vaso',3000,'vasito',[],true,1500,4500,2100];
+      const val=c=>(c/100).toFixed(2);
+      const field=(label,key,x,extra='')=>`<label>${label}<input name="${key}" maxlength="40" autocomplete="off" value="${safe(x)}" ${extra}></label>`;
+      const opts=(options,key)=>options.map(([k,t])=>`<option value="${k}" ${k===key?'selected':''}>${safe(t)}</option>`).join('');
+      const price=(label,key,x)=>field(label,key,val(x),'inputmode="decimal"');
+      const all=[...new Set([...Object.values(defaults).flatMap(z=>z[4]),'Naranja','Tuna','Uva','Guayaba','Cacahuate','Coco','Tamarindo','Sin picante'])].filter(x=>x!=='Sin picante');
+      return toolbar(id?'Editar producto':'Nuevo producto')+`<div class="mx-editor">
+        <section class="mx-form">
+        <div>${field('Nombre','title',v[0],'placeholder="Ej. Vaso del Coecillo"')}<label>Unidad<select name="unit">${opts(units.map(x=>[x,x]),v[1])}</select></label></div>
+        <div><label>Ilustración<select name="art">${opts(Object.entries(defaults).map(([k,x])=>[k,x[0]]),v[3])}</select></label><label><input type="checkbox" name="show" ${v[5]?'checked':''}>Disponible</label></div>
+        <p>En el costo incluye fruta, aderezos, vaso y tapa. Usa el costo promedio de tu receta.</p>
+        <div>${price('Precio base / chico','price',v[2])}${price('Costo base / chico','cost',v[6])}</div>
+        <div data-large ${v[1]==='vaso'?'':'hidden'}>${price('Precio grande','big',v[7]||v[2])}${price('Costo grande','bigcost',v[8]||v[6])}</div>
+        <label>Receta del preparado<textarea name="parts" maxlength="445" rows="3" placeholder="Mango, piña, limón, chamoy">${safe(v[4].join(', '))}</textarea></label>
+        <p>Hasta 12 ingredientes, separados por comas. Déjalo vacío para vender fruta fresca.</p>
+        <div class="mx-presets">${all.map(x=>button('addpart','+ '+safe(x),'chip',`data-key="${safe(x)}"`)).join('')}</div>
+        <div class="mx-error" role="alert"></div>
+        <div>${button('cancelmenu','Cancelar','manage')}${button('save','Guardar producto','main')}</div>
+        </section><div class="mx-preview" style="background:${tints[v[3]]}">${image(v[3])}</div></div>`;
+    }
+    async function save(){
+      const input=k=>main.querySelector(`[name="${k}"]`);
+      const value=k=>input(k).value.trim().replace(/\s+/g,' ');
+      const split=value('parts').split(',').map(x=>x.trim()).filter(Boolean);
+      const cup=value('unit')==='vaso';
+      const v=[value('title'),value('unit'),mxVal(value('price')),value('art'),[...new Set(split)],input('show').checked,mxVal(value('cost')),cup?mxVal(value('big')):0,cup?mxVal(value('bigcost')):0];
+      if(!v[0]||/^[=+\-@]|[<>]/.test(v[0]))throw Error('Escribe un nombre que empiece con una letra o número.');
+      if(v[4].length>12||v[4].some(x=>x.length>35||/[<>]/.test(x)))throw Error('Usa hasta 12 ingredientes de 35 caracteres cada uno.');
+      if(!validItem(v))throw Error('Revisa el precio y el costo en pesos, con dos decimales como máximo. El precio debe ser mayor que cero.');
+      if(!draftId&&Object.keys(items).length>=50)throw Error('Tu menú tiene 50 productos. Edita uno existente.');
+      const id=draftId||'c'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(16).padStart(2,'0')).join('');
+      const update={...items,[id]:v};
+      if(!Object.values(update).some(x=>x[5]))throw Error('Deja al menos un producto disponible.');
+      const ans=await request('save_menu',{menu:JSON.stringify(verified(update))});
+      items=verified(ans.items);
+      choose(v[5]?id:visible()[0]);quantity=1;query='';active='';
+      message='Guardamos '+v[0]+(v[5]?'.':' como producto oculto.');
+    }
+
     function history(){
       const modes={all:'Todos',pending:'En espera',paid:'Confirmados',expired:'Vencidos'};
       return `<div class="pd-hrow"><h2 tabindex="-1">Pedidos</h2>${button('refresh',icon('refresh',17)+' Actualizar')}</div>
-        <p class="pd-sub">Los últimos 12 pedidos de prueba en este puesto.</p>
+        <p class="pd-sub">Pedidos de práctica de este puesto, hasta los 1,000 más recientes.</p>
         <div class="pd-filters">${Object.entries(modes).map(([k,v])=>button('filter',v,'filter',`data-code="${k}" aria-pressed="${k===filter}"`)).join('')}</div>
         ${productRows(rows.filter(r=>filter==='all'||filter===r.status))}`;
     }
@@ -265,8 +425,8 @@
       else actions=`${pending?`<div class="pd-actions ${cfg.local?'is-local':''}"><a class="${cfg.local?'pd-main':'pd-link'}" href="${safe(url(r))}">Abrir como cliente ${icon('arrow')}</a>${copy(url(r),'Enlace del pedido')}</div>`:''}
         ${button('new',icon('plus',18)+'Nuevo pedido',pending?'link':'main')}`;
       return `<div class="pd-centered"><section class="pd-stub pd-view"><div class="pd-hrow"><span>${client?'Tu compra':'Mostrador'}</span><span>Folio ${ref(r)}</span></div>
-        <div class="pd-state-art pd-${r.sku}">${image(r.sku)}${done?`<span>${icon('check',24)}</span>`:''}</div>
-        <h2 tabindex="-1">${title}</h2><p>${subtitle}</p>${line(r.sku,r.quantity)}
+        <div class="pd-state-art pd-${r.item[3]}" style="--tint:${tints[r.item[3]]}">${image(r.item[3])}${done?`<span>${icon('check',24)}</span>`:''}</div>
+        <h2 tabindex="-1">${title}</h2><p>${subtitle}</p>${line(r.item,r.quantity,r.size,true)}
         <div class="pd-total">Total ${amount(r.amount_cents)}</div>
         <div class="pd-time">${icon(done?'check':'clock',16)} ${done?'Confirmado':pending?'Vence':'Venció'} a las ${clock(when)} h</div>${actions}</section></div>`;
     }
@@ -339,28 +499,72 @@
           catch{inp.hidden=false;inp.select();el.textContent='Seleccionado. Usa Copiar.';}
           return;
         }
-        if(action==='more'||action==='less'||action==='fruit'){
-          if(action==='fruit'){
-            if(!Object.hasOwn(items,el.dataset.code))return;
-            sku=el.dataset.code;
-            main.querySelectorAll('.pd-fruit').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===sku?'true':'false'));
-          }else quantity=Math.min(9,Math.max(1,quantity+(action==='more'?1:-1)));
-          main.querySelector('.pd-receipt').innerHTML=ticket();
-          if(action!=='fruit')(main.querySelector(`[data-act="${action}"]:enabled`)||main.querySelector('.pd-step:enabled')).focus({preventScroll:true});
-          say(items[sku][0]+', '+quantity+' '+unit(sku,quantity)+', total '+money(quantity*items[sku][2]));
-          return;
+
+        if(cfg.merchant){
+          if(action==='preset'){await applyRegion(el.dataset.key);return;}
+          if(action==='menu'||action==='cancelmenu'){stop();main.innerHTML=admin();main.scrollIntoView({block:'start'});return;}
+          if(action==='add'||action==='edit'){main.innerHTML=editor(el.dataset.code||'');main.querySelector('[name=title]').focus();return;}
+          if(action==='addpart'){
+            const input=main.querySelector('[name=parts]');
+            const list=input.value.split(',').map(x=>x.trim()).filter(Boolean);
+            if(!list.includes(el.dataset.key)&&list.length<12)list.push(el.dataset.key);
+            input.value=list.join(', ');return;
+          }
+          if(action==='save'){
+            try{await save();}catch(ex){main.querySelector('.mx-error').textContent=ex.message;return;}
+            await render();main.scrollIntoView({block:'start'});return;
+          }
+          if(action==='backshop'){message='';active='';await render();return;}
+          if(action==='today'||action==='update'||action==='fee'){
+            stop();
+            if(action==='fee'){
+              const cost=mxVal(main.querySelector('[data-fee]').value);
+              if(!cash(cost)){main.querySelector('.mx-fees p').textContent='Indica el gasto en pesos de 0.00 a 9,999.00.';return;}
+              localStorage.setItem(feesKey(),String(cost));
+            }
+            if(action!=='fee')rows=(await request('list')).map(valid);
+            main.innerHTML=corte();if(action==='fee')say('Gastos registrados');return;
+          }
+          if(action==='csv'){exportar();return;}
+          if(action==='category'){
+            const group=el.dataset.key;
+            category=group;query='';message='';
+            const first=visible().find(k=>inMenu(items[k])===group);
+            if(first)choose(first);
+            main.innerHTML=counter();
+            main.querySelector('.pd-cat[aria-pressed=true]')?.focus({preventScroll:true});return;
+          }
+          if(['fruit','size','part','more','less'].includes(action)){
+            const key=el.dataset.key;
+            if(action==='fruit'){
+              if(!Object.hasOwn(items,el.dataset.code)||!items[el.dataset.code][5])return;
+              if(sku!==el.dataset.code)choose(el.dataset.code);
+              main.querySelectorAll('.pd-fruit').forEach(b=>b.setAttribute('aria-pressed',b.dataset.code===sku?'true':'false'));
+            }else if(action==='size')size=key;
+            else if(action==='part'){
+              const x=items[sku][4][Number(key)];
+              parts=items[sku][4].filter(p=>p===x?!parts.includes(p):parts.includes(p));
+            }else quantity=Math.min(9,Math.max(1,quantity+(action==='more'?1:-1)));
+            const receipt=main.querySelector('.pd-receipt');
+            receipt.innerHTML=ticket();
+            if(action==='fruit'&&root.clientWidth<736)receipt.scrollIntoView({block:'start'});
+            if(action!=='fruit')(main.querySelector(`[data-act="${action}"]${key!==undefined?'[data-key="'+key+'"]':''}:enabled`)||main.querySelector('.pd-step:enabled'))?.focus({preventScroll:true});
+            say(items[sku][0]+', '+quantity+' '+unit(bill(),quantity,size)+', total '+money(quantity*bill()[2]));
+            return;
+          }
         }
+
         if(action==='filter'){
           filter=el.dataset.code;main.innerHTML=history();
           main.querySelector('.pd-filter[aria-pressed="true"]').focus({preventScroll:true});return;
         }
         if(action==='create'){
           el.textContent='Creando pedido…';
-          const r=valid(await request('create',{sku,quantity}));active=r.order_id;
+          const r=valid(await request('create',{sku,quantity,size,name:items[sku][0],price:bill()[2],parts:JSON.stringify(parts)}));active=r.order_id;
           if(!cfg.local)el.textContent='Pedido creado. Preparando el enlace…';
         }
         if(action==='new'){
-          active='';quantity=1;
+          active='';quantity=1;message='';query='';if(sku)choose(sku);
           if(location.hash==='#pedidos'){location.hash='puesto';return;}
         }
         if(action==='select')active=el.dataset.id;
@@ -382,6 +586,14 @@
         main.innerHTML=`<div class="pd-centered">${button('refresh','Consultar de nuevo','main')}${home()}</div>`;
       }finally{busy=false;root.removeAttribute('aria-busy');if(location.hash!==hash){active='';run('navigate');}}
     }
+    root.addEventListener('input',e=>{
+      if(e.target.matches('[data-search]')){query=e.target.value;main.querySelector('.pd-fruits').innerHTML=tabs();}
+    });
+    root.addEventListener('change',e=>{
+      if(e.target.matches('[data-day]')&&/^\d{4}-\d\d-\d\d$/.test(e.target.value)){day=e.target.value;main.innerHTML=corte();}
+      if(e.target.matches('[name=unit]'))main.querySelector('[data-large]').hidden=e.target.value!=='vaso';
+      if(e.target.matches('[name=art]')&&artKeys.has(e.target.value)){const p=main.querySelector('.mx-preview');p.style.background=tints[e.target.value];p.innerHTML=image(e.target.value);}
+    });
     root.addEventListener('click',e=>{
       const el=e.target.closest('[data-act]');
       if(el)run(el.dataset.act,el);

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="170" viewBox="0 0 240 170">
+  <defs>
+    <pattern id="tinta" patternUnits="userSpaceOnUse" width="4.3" height="4.3" patternTransform="rotate(25)"><circle cx="1.3" cy="1.3" r=".93" fill="#093f36" opacity=".54"/></pattern>
+    <g id="avena" stroke-linejoin="round">
+      <path fill="#ffcf66" stroke="#8a4422" stroke-width="1.2" d="M-10 0l1-4 5-1 3 2q-2-8 6-7l2 3-2 5 5-1 2 4-6 5-4-3q-3 6-8 3l-1-3Z"/>
+      <path fill="#b85f21" d="M-8-3l5 3-6-1Zm8 0 4-6-1 6ZM6 2l3-4-1 5Zm-12 0h6l-4 2Z"/>
+      <path fill="#fff1ad" d="M-7-4h2l2 3ZM0-5l2-3 2 1Zm6 5 1-2h2Z"/>
+    </g>
+    <g id="fresca">
+      <path fill="#fa203b" stroke="#093f36" stroke-width="2.4" d="M-18-15q8-10 19-4Q19-25 21-7C23 6 8 23 1 24-7 23-24 2-18-15Z"/>
+      <path fill="#bb1531" d="M15-15Q21 4-8 16l8 7q17-6 20-28Z"/>
+      <path fill="#ff8055" d="M-15 1q-5-19 14-17-12 2-14 17Z"/>
+      <path fill="#fff18b" d="M-12-7l2 3-3 1Zm6 4 2-3 1 4ZM2-9l2 1-2 4Zm9 1 2-2-1 4ZM-10 2l2 2-1 3Zm8 0 2 2-1 3Zm7-4 3 1-3 3Zm8 1 1 2-3 3ZM-4 10l3 2-1 3Zm7-3 2-1-1 5Zm2 8-1 4-2-2Z"/>
+      <path fill="#43a13f" stroke="#093f36" stroke-width="2" d="M0-16q-8-10-17-7l6 5-9 6 13-1 5 6 4-8 14 3-6-7 6-4-11 1 1-7-5-1Z"/>
+      <path fill="#bce34c" d="m-10-20 7 3 1 5-3-4-9 1 6-3Zm14 2 7-3-3 3 4 3Z"/>
+    </g>
+    <g id="uva">
+      <circle fill="#8c397f" stroke="#093f36" stroke-width="2.2" r="11"/>
+      <path fill="#572763" d="M-9 5q13 1 15-13C17 1 1 18-9 5Z"/>
+      <path fill="#fd9fbc" d="M-8 2q0-10 9-10-6 3-9 10Z"/>
+    </g>
+    <g id="amarillo">
+      <path fill="#ffb410" stroke="#9a4418" stroke-width="1.8" d="M-14-9 2-15 15-8 12 12-6 16-16 8Z"/>
+      <path fill="#ffea5b" d="M-13-9 1-14 13-8-4-3Z"/><path fill="#ed5a15" d="M-3-2 14-7 11 11-5 14Z"/>
+      <path fill="#fff7b1" d="M-11-6-6-3-12-1-14 5Z"/>
+    </g>
+    <clipPath id="cristal"><path d="M52 55q68 24 136 0l-17 84q-52 22-102 0Z"/></clipPath>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 146q11-11 68-9l114-3-12 4q39 1 44 10l-22 4 7 3-95 4-35-2-36 2 9-4q-35 0-42-9Z"/>
+    <path fill="#f03423" stroke="#093f36" stroke-width="3" d="m146 62 52-51q7-7 13 0t-3 13l-55 45Z"/>
+    <path fill="#af1323" d="m149 63 62-49-2 6-56 46Z"/><path fill="#ffbd6c" d="M182 30q20-24 24-19l-8 5Z"/>
+    <path fill="#eff9e9" stroke="#093f36" stroke-width="3.2" d="M48 54q72-28 144 0l-17 87q-7 11-55 11t-56-11Z"/>
+    <g clip-path="url(#cristal)">
+      <path fill="#e9b86a" d="M53 55h136l-11 103-121-1Z"/>
+      <path fill="#fff2c1" d="M51 87q20 10 62-1 54-13 76 6l-12 45q-45-15-76 0l-39-5Z"/>
+      <use href="#amarillo" transform="translate(65 113) rotate(15)"/>
+      <use href="#uva" transform="translate(89 109) scale(1.4)"/>
+      <use href="#amarillo" transform="translate(117 104) rotate(-4) scale(1.2)"/>
+      <use href="#fresca" transform="translate(152 102) rotate(27) scale(1.05)"/>
+      <use href="#uva" transform="translate(178 107) scale(1.25)"/>
+      <path fill="#fffce3" d="M52 52h137v44q-18-13-38-8-51 23-98 6ZM59 105q15-2 42 11 16 9 46 4l31-9v19q-14-4-56 3t-54-7Z"/>
+      <path fill="#e6d6ba" d="M139 91q29-17 40-10l8-15-2 27q-14-11-46-2Zm-61 32 30 5-36-3Z"/>
+      <use href="#avena" transform="translate(82 135)"/>
+      <use href="#avena" transform="translate(113 141) rotate(7)"/>
+      <use href="#avena" transform="translate(137 137) rotate(-2)"/>
+      <use href="#avena" transform="translate(157 132) rotate(15)"/>
+      <path fill="#0f786b" opacity=".27" d="m159 60-3 55-24 36 48-8 16-79Z"/>
+      <path fill="url(#tinta)" d="M175 73q-4 46-31 76l32-7 17-74Z"/>
+    </g>
+    <ellipse cx="120" cy="53" rx="73" ry="17" fill="#fffbea" stroke="#093f36" stroke-width="3"/>
+    <ellipse cx="120" cy="53" rx="68" ry="13" fill="#ffb62d"/>
+    <use href="#amarillo" transform="translate(74 42) rotate(-13)"/>
+    <use href="#uva" transform="translate(99 32) scale(1.15)"/>
+    <use href="#amarillo" transform="translate(126 29) rotate(9)"/>
+    <use href="#fresca" transform="translate(146 39) rotate(17)"/>
+    <use href="#uva" transform="translate(173 49)"/>
+    <path fill="#fffae2" stroke="#9f572b" stroke-width="2" d="M54 53q17-3 25-13 18-5 32 1 12 8 28 10 12-1 17-5l20 7q-52 24-122 0Z"/>
+    <path fill="#fed286" d="M87 57Q74 26 130 45l11 7q-18-3-22 2Z"/>
+    <path fill="#fffdf2" d="M71 50q30-14 33-26 17 14 38 9 3 5 12 8-4 11-41 13Z"/>
+    <path fill="#ffa308" stroke="#b15c13" stroke-width="1.5" d="M90 35q-4 16 31 12 21-5 33-1 12 3 10 14-2 9-5 22-5 8-8-4 3-16-13-13l-12 1c-8 1-1 20-8 20-8-2 2-22-13-22Q72 59 90 35Z"/>
+    <path fill="#ffe56b" d="M89 47q5 10 35 4 29-5 34 3-8-2-24 3-44 9-45-10Z"/>
+    <path fill="#fff9bf" d="M105 55q13 1 27-4l-7 4Zm50 4 3-2-2 14Z"/>
+    <use href="#avena" transform="translate(115 29) rotate(12)"/>
+    <use href="#avena" transform="translate(88 47) rotate(-17) scale(.86)"/>
+    <use href="#avena" transform="translate(130 39) rotate(12) scale(.72)"/>
+    <path fill="#fff" opacity=".91" d="m58 68 5 2 9 50-5-3Zm11 8 2-1 4 24Z"/>
+    <use href="#fresca" transform="translate(49 131) rotate(-32) scale(1.15)"/>
+    <use href="#uva" transform="translate(69 141) scale(1.1)"/>
+    <use href="#amarillo" transform="translate(189 137) rotate(10) scale(1.12)"/>
+    <use href="#avena" transform="translate(175 146) rotate(15)"/>
+    <use href="#avena" transform="translate(209 145) rotate(-10) scale(.74)"/>
+  </g>
+</svg>

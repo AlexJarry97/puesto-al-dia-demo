@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="170" viewBox="0 0 240 170">
+  <defs>
+    <pattern id="tinta" patternUnits="userSpaceOnUse" width="4.3" height="4.3" patternTransform="rotate(25)"><circle cx="1.3" cy="1.3" r=".93" fill="#093f36" opacity=".54"/></pattern>
+    <pattern id="polvo" width="16" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <path fill="#a81522" d="m2 4 3-1 1 2-2 2-2-1zm8 6 2-2 2 3-3 1zM14 1l1 2-3 1-1-2Z"/>
+      <circle fill="#e72a0d" cx="5" cy="11" r="1.45"/><circle fill="#781c22" cx="9" cy="6" r="1"/>
+      <path fill="#ffe271" d="m1 10 2-2 1 1-2 2zm7-9 2 2-3 1Z"/>
+    </pattern>
+    <g id="petalo">
+      <path fill="#ff9a0b" stroke="#a33815" stroke-width="2.2" d="M0 24C-21 16-26-5-22-25 3-19 19-16 25-5Q23 13 0 24Z"/>
+      <path fill="#ffd124" d="M-20-23C-4-17 17-16 24-5 16-4 5 2 0 14Q-20 7-20-23Z"/>
+      <path fill="#ffef58" d="M-18-21Q1-16 13-11 3-13-6-12L-3-3Z"/>
+      <path fill="#fffcbb" d="M-17-20-1-15-12-16-8-8Z"/>
+      <path fill="#e55712" d="M-11 10Q3 17 21-5 10 10 1 21Z"/>
+      <path fill="url(#polvo)" d="M-20-21Q7-20 22-5L8-7 0 2-10-8Z"/>
+    </g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q19-13 98-8l71-3 36 6-11 1 19 5q-21 11-65 8l15 4-85-2-42 3 13-5q-33 1-49-9Z"/>
+    <path fill="#ffb44a" stroke="#093f36" stroke-width="3.3" d="M110 106l14-6 21 47q3 8-5 9-5 1-8-4Z"/>
+    <path fill="#fff3ac" d="m118 121 8-3 14 35-5-3Z"/>
+    <path fill="#98431b" d="M118 119l12-3 10 26-9-16-7 5Z"/>
+    <g transform="translate(104 69) rotate(-19)">
+      <path fill="#fe9111" stroke="#093f36" stroke-width="4.2" d="M-48-24Q-41-43-21-45-4-68 18-49q21 1 25 21 9-5 18-4l-5 26 15-5Q71 4 56 18l10-1Q63 36 36 45 22 63 0 62q-25-3-38-20Q-59 32-63 11l8-1q-17-17-13-33l14 7-4-14Z"/>
+      <path fill="#ffe72a" d="M-49-20Q-30-47-4-48 42-45 54-1L0 51Z"/>
+      <path fill="#ffb407" stroke="#a33815" stroke-width="2" d="M-23-38C-11-60 9-62 23-40L11-10Z"/>
+      <path fill="#fff985" d="M-18-40Q-4-59 12-47q-15-2-19 14Z"/>
+      <path fill="url(#polvo)" d="M-18-42Q3-65 22-40l-6 12Z"/>
+      <use href="#petalo" transform="translate(-25 -21) rotate(-18) scale(.98 .86)"/>
+      <use href="#petalo" transform="translate(22 -22) scale(-.92 .92) rotate(-8)"/>
+      <use href="#petalo" transform="translate(-1 -13) rotate(24) scale(.83 .91)"/>
+      <use href="#petalo" transform="translate(-37 -2) rotate(-6) scale(1.1 .99)"/>
+      <use href="#petalo" transform="translate(33 -1) scale(-1.11 1.08) rotate(-13)"/>
+      <use href="#petalo" transform="translate(-5 11) rotate(18) scale(1.05 .96)"/>
+      <use href="#petalo" transform="translate(-34 20) rotate(-12) scale(1.1 .82)"/>
+      <use href="#petalo" transform="translate(32 24) scale(-1.25 .92) rotate(-17)"/>
+      <use href="#petalo" transform="translate(-4 35) rotate(20) scale(1.26 .87)"/>
+      <path fill="#ffcd14" stroke="#a33815" stroke-width="1.9" d="M-44 30Q-23 45 0 44q18-14 46-16Q29 57-1 61-30 55-44 30Z"/>
+      <path fill="#ff7913" d="M-33 40q30 22 68-4Q11 60-1 59q-15-2-32-19Z"/>
+      <path fill="url(#polvo)" d="M-34 38Q-2 54 20 35l12-1Q6 56-9 51Z"/>
+    </g>
+    <g transform="translate(59 119) rotate(20)">
+      <path fill="#1e9442" stroke="#093f36" stroke-width="3.4" d="M-39 0q5 38 41 38 31-3 37-38L3-12Z"/>
+      <path fill="#96cf28" d="M-36 7Q-3 53 35 7 26 30 2 33-25 32-36 7Z"/>
+      <path fill="#ffffbd" stroke="#093f36" stroke-width="2.1" d="M-38 0 1-11 38 0C29 39-27 39-38 0Z"/>
+      <path fill="#c0dd27" d="M-34 1-4-7-22 16Zm15 17L-4-3-6 24ZM-3 25 0-4 11 23Zm17-3L4-5 27 13Zm14-12L7-7 34 1Z"/>
+      <path fill="url(#tinta)" d="M-20 29Q6 41 33 14 16 45-20 29Z"/>
+      <path fill="#fffde8" d="M-24 9-30 2-12-4-25 3Z"/>
+    </g>
+    <path fill="#ae1324" stroke="#093f36" stroke-width="2" d="M151 146q10-13 23-16l2 2 6-6 8 2 8 10q12 1 18 8-35 9-65 0Z"/>
+    <path fill="#ff571b" d="M156 144q16-14 24-10l4-7 8 5 9 9-19 6Z"/>
+    <path fill="url(#polvo)" d="M155 144q7-17 31-21l27 20-19 5Z"/>
+    <path fill="#c82816" d="m171 73 4-2 2 4-3 2zm13 19 5-1-1 5-5-1zm-23 20 3-4 4 5-5 1zm33 6 4-3 2 3-3 3zm-24 5 1-4 5 2-2 3Z"/>
+  </g>
+</svg>

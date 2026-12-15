@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+<defs>
+<pattern id="trama" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><circle cx="1.2" cy="1.2" r=".86" fill="#093f36" opacity=".52"/></pattern>
+<pattern id="puntos" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(23)"><circle cx="1.2" cy="1.2" r=".86" fill="#a70b29" opacity=".52"/></pattern>
+<g id="hoja">
+<path fill="#148454" stroke="#093f36" stroke-width="2.5" d="M0 0Q-35-3-50-37Q-9-42 0 0Z"/>
+<path fill="#99d643" d="M-45-35Q-19-33-3-4L-21-19-23-28-24-20Z"/>
+<path fill="#093f36" d="M-40-31-22-19-27-27-18-16-8-8-12-20-3-4-25-16-37-17-28-19Z"/></g>
+<g id="fresa">
+<path fill="#ff3038" stroke="#093f36" stroke-width="2.3" d="M-19-10Q-21-24-2-21 15-26 20-13 25 1 6 23 0 29-8 19-19 6-19-10Z"/>
+<path fill="#bd1232" d="M14-17Q16 11-10 15L-3 23Q3 29 13 11 27-9 14-17Z"/>
+<path fill="url(#puntos)" d="M-16-7Q-9 11 12-10L14 8 1 21Q-12 11-16-7Z"/>
+<path fill="#ff9276" d="M-16 1Q-21-19-3-16-13-12-16 1Z"/>
+<path fill="#fffdeb" d="M-14-6Q-13-14-8-13Z"/><ellipse fill="#ffe66e" cx="-12" cy="-2" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="-4" cy="-4" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="4" cy="-5" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="13" cy="-7" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="-6" cy="5" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="2" cy="4" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="10" cy="2" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="4" cy="12" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="-3" cy="13" rx="1.25" ry="2.2"/><ellipse fill="#ffe66e" cx="1" cy="18" rx="1.25" ry="2.2"/>
+<path fill="#63b93b" stroke="#093f36" stroke-width="2" d="M-2-17Q-10-25-20-19L-11-15-17-9-5-11-2-6 4-13 15-11 10-17 18-23 4-21 2-29-3-28Z"/>
+<path fill="#d3ed63" d="M-8-17 3-18-2-12-1-16Z"/></g>
+<g id="cuchara">
+<path fill="#eb3329" stroke="#093f36" stroke-width="2.5" d="M-4 0-8-48Q-10-59 0-60 9-60 8-48L4 0Z"/>
+<path fill="#98112b" d="M3-58 6-52 2-2-2-2Z"/>
+<path fill="#ffc675" d="M-5-48Q-5-57 0-56L-3-52-3-33Z"/></g>
+<clipPath id="copa">
+<path fill="#093f36" d="M47 59C49 146 185 153 193 59Z"/></clipPath>
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+<path fill="#093f36" d="M25 144q9-10 79-8l70-3 38 5-12 2q24 0 26 7-14 8-57 9l19 2q-24 6-88 1l-33 2 13-4q-57-1-65-8Z"/><g transform="translate(0 3) scale(1 .98)">
+<use href="#hoja" transform="translate(82 54) rotate(-20) scale(1.21)"/>
+<use href="#hoja" transform="translate(95 51) rotate(23) scale(0.8)"/>
+<use href="#cuchara" transform="translate(162 57) rotate(38) scale(1.04)"/>
+<path fill="#bce8d6" stroke="#093f36" stroke-width="3" d="M105 112Q114 130 102 135C42 148 111 155 157 149Q179 142 140 136 128 131 136 112Z"/>
+<path fill="#fffdeb" d="M112 119 116 134 90 145 114 141 122 136 118 120Z"/>
+<path fill="none" stroke="#62b2a6" stroke-width="2" d="M98 146Q117 149 146 145"/>
+<path fill="#ffe3c4" stroke="#093f36" stroke-width="3" d="M47 59C49 146 185 153 193 59Z"/><ellipse fill="#f8fff0" cx="120" cy="60" rx="74" ry="14" stroke="#093f36" stroke-width="2.8"/><g clip-path="url(#copa)">
+<path fill="#fa5042" d="M45 62H196V132H45Z"/>
+<use href="#fresa" transform="translate(86 95) rotate(-16) scale(1.04)"/>
+<use href="#fresa" transform="translate(131 105) rotate(21) scale(1.15)"/>
+<use href="#fresa" transform="translate(170 94) rotate(35) scale(1.03)"/>
+<path fill="#fffdeb" d="M36 71Q52 91 83 86C104 84 82 110 104 112S114 96 131 99Q149 106 186 88L192 83Q159 95 145 89T79 75L35 64Z"/>
+<path fill="url(#trama)" d="M116 125Q157 117 185 78L192 129Z"/>
+<path fill="none" stroke="#fffdeb" stroke-width="4" d="M57 69Q63 100 88 111M176 81 167 94"/></g>
+<path fill="none" stroke="#093f36" stroke-width="3" d="M47 59C49 146 185 153 193 59Z"/>
+<use href="#fresa" transform="translate(79 55) rotate(-38) scale(1.13)"/>
+<use href="#fresa" transform="translate(152 45) rotate(28) scale(1.05)"/>
+<path fill="#fffdeb" stroke="#9a4921" stroke-width="2" d="M50 60Q62 41 89 50 76 33 108 31 96 22 120 8 118 23 146 25 160 31 148 41 167 38 169 53 182 49 190 60Q126 90 50 60Z"/>
+<path fill="#ffd595" d="M106 31Q137 39 147 28 152 39 106 37L88 48Q83 37 106 31ZM76 54Q116 66 158 41 139 61 89 62Z"/>
+<use href="#fresa" transform="translate(112 52) rotate(-18) scale(0.95)"/>
+<use href="#fresa" transform="translate(165 54) rotate(41) scale(0.89)"/>
+<path fill="none" stroke="#093f36" stroke-width="7" d="M47 59Q117 87 193 59"/>
+<path fill="none" stroke="#fffdeb" stroke-width="3" d="M47 59Q117 87 193 59"/>
+<use href="#fresa" transform="translate(185 128) rotate(53) scale(1.18)"/>
+<use href="#fresa" transform="translate(62 126) rotate(-36) scale(1.04)"/></g></g>
+</svg>

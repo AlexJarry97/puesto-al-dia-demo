@@ -250,3 +250,121 @@
  .padmx .pd-qty>div{gap:0}
  .padmx .pd-qty output{width:31px}
 }
+.padmx .mx-bar,.padmx .mx-tools,.padmx .mx-bar>div,.padmx .mx-toolbar,.padmx .mx-toolbar>div,.padmx .mx-sizes,.padmx .mx-build>div,.padmx .mx-presets,.padmx .mx-fees{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.padmx .mx-bar,.padmx .mx-toolbar{justify-content:space-between;margin-bottom:22px}
+.padmx .mx-toolbar{gap:7px;margin-bottom:16px}
+.padmx .mx-bar h2{font-size:clamp(28px,3.6cqw,46px);text-wrap:balance}
+.padmx .mx-bar .pd-manage:last-child,.padmx .mx-form .pd-main{background:var(--ink);color:white}
+.padmx :is(.pd-chip,.pd-cat,.pd-manage){padding:10px 16px;display:inline-flex;gap:6px;align-items:center;justify-content:center;border-radius:11px;font-weight:700;font-size:15px;min-height:43px;line-height:1.2;border:1px solid #cdd4c9;background:#fffefa}
+.padmx .pd-cat{border-radius:28px}
+.padmx .pd-cat[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.padmx :is(.pd-chip,.pd-cat,.pd-manage,.mx-list button,.mx-regions button):hover{box-shadow:0 0 0 2px var(--ink)}
+.padmx :is(.mx-toolbar,.mx-fees,.mx-form,.mx-tools) :is(input:not([type=checkbox]),select,textarea){display:block;min-height:43px;color:var(--ink);font:500 16px PadSans,system-ui,sans-serif;max-width:100%;width:100%;background:#fffefa;padding:9px 12px;border-radius:10px;border:1px solid #a2b3a6}
+.padmx .mx-toolbar input[type=search]{max-width:204px;font-size:15px}
+.padmx .mx-layout .pd-receipt{position:sticky;top:10px;scroll-margin-top:12px}
+.padmx .mx-layout .pd-stub{padding:22px 24px}
+.padmx .mx-layout .pd-line,.padmx .mx-layout .pd-total,.padmx .mx-layout .pd-qty{padding-top:13px;margin-top:13px}
+.padmx .mx-layout .pd-qty{padding-bottom:0}
+.padmx .mx-layout .pd-main{margin-top:14px}
+.padmx .mx-layout .pd-main:disabled{opacity:.45}
+.padmx .mx-layout .pd-art{aspect-ratio:1.5}
+.padmx .mx-layout .pd-label{line-height:1.18}
+.padmx .mx-layout .pd-fruit{padding-bottom:13px}
+.padmx .mx-layout .pd-checked{background:var(--ink);color:white}
+.padmx .mx-build,.padmx .mx-sizes{margin-top:16px}
+.padmx .mx-build>div,.padmx .mx-presets{gap:6px;margin:9px 0}
+.padmx .pd-chip{font-size:14px;gap:4px;border-radius:10px;min-height:36px;padding:7px 10px}
+.padmx .pd-chip[aria-pressed=true]{color:#124e3c;background:#e1f3dd;border-color:#6a9a7b}
+.padmx .mx-sizes .pd-chip{flex:1;font-size:15px;min-height:44px}
+.padmx .mx-sizes .pd-chip[aria-pressed=true]{background:#ffdf9b;border-color:#a96b00;color:#563502}
+.padmx .mx-build small,.padmx .mx-receta,.padmx .mx-fees p,.padmx .mx-form p{font-size:14px;color:var(--muted);line-height:1.4}
+.padmx .mx-receta{margin-top:10px;text-align:left}
+.padmx .mx-note{margin:0 0 16px;padding:12px 15px;border-radius:10px;background:#dfefbb}
+.padmx .mx-regions,.padmx .mx-list,.padmx .mx-summary{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 28px}
+.padmx .mx-regions button,.padmx .mx-list button{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;border:1px solid var(--border);background:#fffefa;text-align:left;font-weight:750;min-height:80px}
+.padmx .mx-regions button{background:#e0ecaa;font:700 23px/1.15 var(--serif);min-height:110px}
+.padmx .mx-regions button:nth-child(2){background:#ffdfa1}
+.padmx .mx-regions button:nth-child(3){background:#f8d3e2}
+.padmx .mx-regions button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.padmx .mx-regions button img{width:36%;height:auto}
+.padmx .mx-list button img{width:70px;height:auto}
+.padmx .mx-list button svg{margin-left:auto;margin-right:6px}
+.padmx :is(.mx-list,.mx-regions) small{display:block;font:500 14px/1.3 PadSans,sans-serif;margin-top:5px}
+.padmx .mx-tools{margin:15px 0}
+.padmx .mx-tools label{display:flex;gap:10px;align-items:center;white-space:nowrap}
+.padmx .mx-editor{display:grid;grid-template-columns:1.8fr 1fr;gap:24px;align-items:start}
+.padmx .mx-preview{border-radius:20px;position:sticky;top:20px}
+.padmx .mx-preview img{width:100%;height:auto}
+.padmx .mx-form{display:grid;gap:16px;background:white;border-radius:18px;border:1px solid var(--border);padding:24px}
+.padmx .mx-form>div:not([hidden],.mx-presets,.mx-error){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}
+.padmx .mx-form label,.padmx .mx-fees label{font-weight:700;min-width:0}
+.padmx .mx-form :is(select,textarea,input){margin-top:5px}
+.padmx .mx-form input[type=checkbox]{width:20px;height:20px;accent-color:#114934;vertical-align:middle}
+.padmx .mx-form [hidden]{display:none!important}
+.padmx .mx-form .pd-main{margin:0}
+.padmx .mx-error{color:#a72914}
+.padmx .mx-summary{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0 34px}
+.padmx .mx-summary>div{border-radius:15px;background:white;border:1px solid var(--border);padding:18px}
+.padmx .mx-summary>div:last-child{background:var(--ink);color:white}
+.padmx .mx-summary strong{font:700 clamp(22px,2.7cqw,35px)/1.2 var(--serif);display:block;margin-top:7px;letter-spacing:-.02em}
+.padmx .mx-summary small{font-size:15px}
+.padmx .mx-table{overflow:auto;background:white;border-radius:14px;border:1px solid var(--border)}
+.padmx .mx-table table{width:100%;border-collapse:collapse;font:inherit}
+.padmx .mx-table :is(th,td){padding:12px;text-align:right;border:0;border-bottom:1px solid var(--border);white-space:nowrap;color:inherit}
+.padmx .mx-table tr>:is(:first-child,:nth-child(2)){text-align:left}
+.padmx .mx-table thead{background:#e3efcd}
+.padmx .mx-mini{margin-bottom:12px}
+.padmx .mx-mini h3{font:700 25px var(--serif)}
+.padmx .mx-fees{margin:22px 0;align-items:flex-end}
+.padmx .mx-fees p{max-width:490px;margin-inline:auto}
+@container puesto (max-width:950px){
+.padmx :is(.mx-list,.mx-summary){grid-template-columns:repeat(2,minmax(0,1fr))}
+.padmx .mx-regions button{font-size:19px;gap:6px}
+.padmx .mx-layout .pd-art{aspect-ratio:auto}
+.padmx .mx-layout button.pd-fruit{padding:0}
+.padmx .mx-toolbar input[type=search]{max-width:100%}
+}
+@container puesto (max-width:735px){
+.padmx .mx-layout{display:flex}
+.padmx .mx-layout .pd-receipt{position:relative;top:auto}
+.padmx .mx-layout .pd-stub{padding:18px}
+.padmx .mx-layout .pd-receipt .pd-line{display:flex;margin-top:0;padding-top:0}
+.padmx :is(.mx-bar,.mx-toolbar){margin-bottom:14px}
+.padmx .mx-bar>div,.padmx .mx-toolbar>div{width:100%;gap:6px}
+.padmx :is(.mx-bar>div,.mx-toolbar>div) button{flex:auto;font-size:14px;padding:9px 7px}
+.padmx .mx-layout .pd-fruits{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.padmx .mx-layout button.pd-fruit{display:block;padding:0 0 10px}
+.padmx .mx-layout .pd-fruit .pd-art{display:block;width:100%;height:auto;aspect-ratio:1.65}
+.padmx .mx-layout .pd-fruit .pd-checked{top:5px!important;right:5px!important;left:auto!important}
+.padmx .mx-layout .pd-fruit :is(.pd-label,.pd-price){display:block;margin:7px 8px 0;padding:0;line-height:1.2}
+.padmx .mx-layout .pd-fruit .pd-label{font-size:15px}
+.padmx .mx-layout .pd-fruit .pd-price{font-size:13px}
+.padmx .mx-layout .pd-fruit .pd-price strong{font-size:14px}
+.padmx .mx-editor,.padmx .mx-regions,.padmx .mx-list{grid-template-columns:1fr;gap:10px}
+.padmx .mx-regions button{min-height:70px;padding:6px 15px;gap:20px}
+.padmx .mx-regions button img{width:76px}
+.padmx .mx-summary{gap:8px}
+.padmx .mx-summary>div,.padmx .mx-form{padding:13px}
+.padmx .mx-summary small{font-size:13px}
+.padmx .mx-preview{grid-row:1;position:static}
+.padmx .mx-preview img{height:110px}
+.padmx .mx-fees{display:grid}
+.padmx .mx-fees p{margin:0}
+.padmx .mx-table :is(th,td){padding:10px;font-size:14px}
+.padmx .mx-table :is(th,td):first-child{white-space:normal;min-width:90px}
+.padmx .mx-table table,.padmx .mx-table tbody{display:block}
+.padmx .mx-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.padmx .mx-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px 12px;gap:9px;border-bottom:1px solid var(--border)}
+.padmx .mx-table tr:last-child{border:0}
+.padmx .mx-table tr>:is(td,th){padding:1px;text-align:left;border:0;white-space:normal;font-size:14px;min-width:0}
+.padmx .mx-table tr th{grid-column:span 2;font-weight:800}
+.padmx .mx-table td[colspan]{grid-column:1/-1}
+.padmx .mx-table tr td:nth-child(2){text-align:right}
+.padmx .mx-table tr td:nth-child(3){grid-column:1/-1;margin-top:-6px;color:var(--muted)}
+.padmx .mx-table tr td:nth-child(3):before{content:"Unidades · "}
+.padmx .mx-table tr td:nth-child(n+4):before{display:block;font-size:13px;color:var(--muted)}
+.padmx .mx-table tr td:nth-child(4):before{content:"Ventas"}
+.padmx .mx-table tr td:nth-child(5):before{content:"Costo"}
+.padmx .mx-table tr td:nth-child(6):before{content:"Margen"}
+.padmx .mx-table tr td:nth-child(6){font-weight:800}
+}
