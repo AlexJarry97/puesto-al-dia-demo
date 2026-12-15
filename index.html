@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Puesto al Día · Prueba el plugin para WordPress</title>
+<link rel="icon" type="image/svg+xml" href="logo/puesto.svg">
+<link rel="stylesheet" href="./puesto-al-dia/puesto.css">
+<style>
+body { margin:0; background:#f8f7ef; }
+.pd-lab { background:#104d40; color:#fffdf5; }
+.padmx:not(:has(.pd-choice)) .pd-lab { display:none; }
+.pd-lab .pd-wrap,.pd-lab a,.pd-lab button,.pd-lab strong { display:flex;align-items:center; }
+.pd-lab .pd-wrap { gap:25px; min-height:65px; }
+.pd-lab strong { gap:11px; margin-right:auto; font-size:16px; font-weight:650; }
+.pd-lab strong svg { color:#ffcf78; }
+.pd-lab a,.pd-lab button { min-height:44px; gap:8px; font-weight:720; font-size:15px; }
+.pd-lab a { background:#ffdc94; color:#103d32; border-radius:10px; padding:0 17px; }
+.pd-lab a:hover { background:#ffebc3; }
+.pd-lab button:hover { text-decoration:underline; text-underline-offset:4px; }
+.pd-lab :is(a,button):focus-visible { outline-color:#fff; }
+.pd-lab + .pd-area { padding-top:clamp(25px,2.6cqw,38px); }
+.padmx .pd-guide { color:var(--ink); width:min(536px,100% - 28px); max-height:90dvh; overflow:auto; border:0; padding:0; border-radius:18px; background:#fffef8; box-shadow:0 20px 68px #031e1940; }
+.pd-guide::backdrop { background:#052b26a6; }
+.pd-guide form { margin:0; padding:22px clamp(18px,3cqw,32px) 26px; }
+.pd-guide header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.pd-guide h2 { font-size:clamp(24px,4cqw,32px); letter-spacing:-.035em; }
+.pd-guide header button { width:40px; height:40px; display:grid; place-content:center; flex:none; border-radius:50%; background:#f1f0e6; }
+.pd-guide header button:hover { background:#ffdc94; }
+.pd-guide h3 { margin-top:20px; font:760 17px/1.3 PadSans,sans-serif; letter-spacing:-.02em; }
+.pd-guide p { margin-top:4px; line-height:1.5; font-size:15px; }
+.pd-guide .pd-proof { margin-top:20px; padding:14px 16px; border-radius:10px; background:#faf0d7; font-size:14px; }
+@container puesto (max-width:800px) {
+  .pd-lab strong { display:none; }
+  .pd-lab .pd-wrap { gap:8px; min-height:60px; justify-content:space-between; }
+  .pd-lab a,.pd-lab button { font-size:14px; gap:5px; }
+  .pd-lab a { padding:0 12px; }
+  .pd-lab + .pd-area { padding-top:18px; }
+}
+@container puesto (max-width:359px) {
+  .pd-lab a,.pd-lab button { font-size:13px; }
+  .pd-lab a { padding:0 9px; }
+  .pd-lab button svg { display:none; }
+}
+</style>
+<main class="padmx" data-padmx='{"local":true,"assets":"./puesto-al-dia/fruta/","merchant":true,"items":{"mango":["Mango ataúlfo","bolsa",3500],"tuna":["Tuna roja","canasta",4800],"lima":["Limón sin semilla","bolsa",2250]}}'>
+  <p>Abriendo el simulador… Activa JavaScript para continuar.</p>
+</main>
+<aside class="pd-lab" hidden aria-label="Probar el plugin">
+  <div class="pd-wrap">
+    <strong>
+      <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 6.5h.1m3 0h.1"/></svg>
+      Prueba el plugin en tu navegador, sin mover dinero.
+    </strong>
+    <a href="https://playground.wordpress.net/?storage=temp&amp;can-save=no&amp;networking=no&amp;mode=seamless&amp;blueprint-url=https%3A%2F%2Falexjarry97.github.io%2Fpuesto-al-dia-demo%2Fpuesto-al-dia.json" target="_blank" rel="noopener noreferrer" aria-label="Abrir en WordPress Playground en una pestaña nueva">
+      Abrir en WordPress
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg>
+    </a>
+    <button type="button" aria-haspopup="dialog" aria-controls="guia">
+      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17h.01"/></svg>
+      Guía rápida
+    </button>
+  </div>
+  <dialog class="pd-guide" id="guia" aria-labelledby="guia-titulo">
+    <div class="pd-awning"></div>
+    <form method="dialog">
+      <header>
+        <h2 id="guia-titulo">Práctica sin dinero</h2>
+        <button type="submit" aria-label="Cerrar guía" autofocus>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </header>
+      <h3>Haz un pedido de fruta</h3>
+      <p>Elige una fruta y ajusta la cantidad. Pulsa <b>Crear pedido</b>, luego <b>Abrir como cliente</b> y <b>Confirmar sin pagar</b>. Recibirás un sello de El Pilón en este navegador.</p>
+      <h3>Prueba el plugin en WordPress</h3>
+      <p><b>Abrir en WordPress</b> inicia una sesión temporal de Playground en otra pestaña. Ahí puedes repetir la práctica desde cero.</p>
+      <h3>Ensaya CoDi por separado</h3>
+      <p>En <b>CoDi</b>, simula la emisión de $0.01 MXN. Elige <b>Sin respuesta</b> y después <b>Consultar estado</b> para recuperar el resultado sin repetir el cobro.</p>
+      <p class="pd-proof"><b>¿Qué se probó en privado?</b> El servidor en AWS solicitó un QR CoDi a la API de pey y verificó el pago de un centavo. Aquí tanto el pedido como el centavo son simulados. No se genera un QR ni se contacta al banco.</p>
+    </form>
+  </dialog>
+</aside>
+<script src="./puesto-al-dia/puesto.js"></script>
+</html>

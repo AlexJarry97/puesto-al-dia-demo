@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" type="image/svg+xml" href="../logo/puesto.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensayo de cobro · Puesto al Día</title>
+<link rel="stylesheet" href="puesto-codi/piloto.css">
+<style>
+body{margin:0;background:#efeee7;color:#103d32;font:500 16px/1.5 PADDMSans,"Segoe UI",sans-serif}
+main{width:min(960px,94%);margin:clamp(14px,8vh,96px) auto 32px}
+nav,nav a,nav button{display:flex;align-items:center;gap:8px}
+nav{justify-content:space-between;margin:0 4px 15px;font-size:15px;font-weight:650}
+nav button,nav a{font:inherit;color:inherit;text-decoration:none;padding:0;background:none;border:0;min-height:44px;cursor:pointer}
+nav :is(button,a):hover{text-decoration:underline}
+nav :focus-visible{outline:3px solid #c34421;outline-offset:4px}
+nav svg{width:18px;height:18px}
+.pc-demo-options{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pad-codi .pc-demo-options button{font-size:14px;border:1px solid #d9ddd4}
+.pad-codi .pc-demo-options button:hover{background:#faf8f2}
+@media(max-width:600px){main{margin:6px auto 16px}nav{font-size:14px;margin-bottom:5px}}
+</style>
+<script defer src="puesto-codi/vista.js"></script>
+<script defer src="demo.js"></script>
+</head>
+<body>
+<main>
+<nav aria-label="Demostración"><a href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 12H4m6-6-6 6 6 6"/></svg>Mostrador</a>
+<button id="reset" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>Reiniciar demo</button></nav>
+<section aria-label="Ensayo sin dinero" class="pad-codi"><p>Activa JavaScript para recorrer la demo.</p></section>
+</main></body></html>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <pattern id="nopal" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <circle cx="1.3" cy="1.3" r="1.05" fill="#064636"/>
+    </pattern>
+    <pattern id="fresa" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <circle cx="1.4" cy="1.4" r=".88" fill="#a80e38"/>
+    </pattern>
+    <g id="espina" fill="#093f36">
+      <ellipse rx="2.7" ry="2.3"/>
+      <path d="m1 0 6-5-5 6Zm-2-1-5-8 7 8ZM0 0l1-6 1 6Z"/>
+      <path fill="#e7f671" d="M-3 0Q0 4 3 0 0 7-3 0Z"/>
+    </g>
+    <g id="flor">
+      <path fill="#820e30" d="M-3 0c0-4 6-4 6 0q-1 4-6 0ZM0-1l-4-5 5 4 4-2-4 4Z"/>
+      <path fill="#ffc033" d="M-3 0q3-3 6 0-3 4-6 0Z"/>
+    </g>
+    <g id="semilla">
+      <path fill="#ffab66" d="M-3 1q-1-3 4-5l2 6q-3 4-6-1Z"/>
+      <path fill="#541632" d="M1-4C-5-1-2 3 1 2q3-1 0-6Z"/>
+    </g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M16 135q15 14 56 16l-19 5q27 5 72 2 37 12 87-10l-19 1 28-20-131 3Z"/>
+    <path fill="#278950" d="M94 151Q62 138 49 120q-18-12-24-33-12-11-14-32Q4 33 21 19q18-18 42-9 16 1 26 14 19 9 26 35l4 55Z"/>
+    <path fill="#65b83c" d="M16 56Q9 29 31 18 65 0 92 49l-4 29q-5-16-19-25 17 22 4 72Q50 107 45 78l-1 17Q27 82 16 56Z"/>
+    <path fill="#a2d344" d="M17 53C13 23 41 7 59 19Q22 21 26 63l3-27q0 21 9 42-16-10-21-25Z"/>
+    <path fill="url(#nopal)" d="M29 87Q53 106 63 56l25-25q23 70-4 111Z"/>
+    <path fill="#093f36" d="M64 128Q56 72 88 24l12 64-20 49Zm-55-92L4 22l11 11 2 4ZM30 14l-2-9 6 8Zm33-4 10-6-5 8ZM22 87l-17-3 17-3Z"/>
+    <path fill="none" stroke="#093f36" stroke-width="3" d="M94 151Q62 138 49 120q-18-12-24-33-12-11-14-32Q4 33 21 19q18-18 42-9 16 1 26 14 19 9 26 35l4 55Z"/>
+    <use href="#espina" x="35" y="31"/><use href="#espina" x="60" y="24"/>
+    <use href="#espina" x="24" y="54"/><use href="#espina" x="51" y="49"/>
+    <use href="#espina" x="38" y="76"/><use href="#espina" x="62" y="70"/>
+    <use href="#espina" x="53" y="100"/>
+    <path fill="#f32552" d="M68 137C52 111 70 57 98 34q12-12 28-15c9-12 44 1 43 19q16 26-8 66c-12 20-42 37-62 45q-17 9-31-12Z"/>
+    <path fill="#ff594c" d="M73 128Q53 84 103 34l24-12q0 14 21 25-29-6-48 28-20 37-13 58Z"/>
+    <path fill="#ff8950" d="M67 112q0-48 47-83-29 29-33 58l-1-14q-8 20-13 39Z"/>
+    <path fill="#bc0a40" d="M162 36q26 39-36 66 15-1 24-8-21 28-66 42 12-2 14-1l-24 6q13 15 49-5l36-32q33-47 3-68Z"/>
+    <path fill="url(#fresa)" d="M75 143q41-39 53-94l36 1q-22 69-75 80Zm0-58q23-22 39-57L99 39Z"/>
+    <path fill="#a4ce36" d="M65 116Q73 142 102 135l-7 14q-16 4-24-7Z"/>
+    <path fill="#228345" d="M66 128q12 18 35 12l-9 12q-20-1-26-24Z"/>
+    <path fill="#fff3b1" d="M79 78q6-28 31-41-21 18-31 41Zm-6 15q-1-11 5-14Z"/>
+    <path fill="none" stroke="#093f36" stroke-width="3.2" d="M68 137C52 111 70 57 98 34q12-12 28-15c9-12 44 1 43 19q16 26-8 66c-12 20-42 37-62 45q-17 9-31-12Z"/>
+    <path fill="#a81039" stroke="#093f36" stroke-width="2.4" d="M126 19q5-10 20-4l1-4 6 6q14 3 16 21-8 8-20 1-17-6-23-20Z"/>
+    <path fill="#4c1631" d="M133 20q22-1 31 15-19 0-31-15Z"/>
+    <path fill="#ffb338" d="M135 20q14-3 24 8-11-6-24-8Zm12 9 11 4q-10-1-11-4Z"/>
+    <use href="#flor" x="118" y="36"/><use href="#flor" x="141" y="48"/>
+    <use href="#flor" x="98" y="57"/><use href="#flor" x="119" y="64"/><use href="#flor" x="155" y="67"/>
+    <use href="#flor" x="84" y="84"/><use href="#flor" x="108" y="91"/><use href="#flor" x="131" y="85"/>
+    <use href="#flor" x="74" y="108"/><use href="#flor" x="92" y="115"/>
+    <g transform="rotate(-21 169 117)">
+      <path fill="#b61142" stroke="#093f36" stroke-width="3.3" d="M105 112q1-46 79-43c31 1 54 19 49 47-6 33-44 42-76 40-31-2-54-21-52-44Z"/>
+      <path fill="#fc315a" d="M108 108q6 22 55 27 46 6 68-25-5 33-60 37-42 4-63-39Z"/>
+      <path fill="#81bc3d" d="M107 110q18 25 36 27l-16 1 17 13q-37-11-37-41Z"/>
+      <use href="#flor" x="161" y="147"/><use href="#flor" x="191" y="144"/>
+      <path fill="#ffdfa0" stroke="#661433" stroke-width="2.2" d="M105 107c1-19 31-39 74-39 34 0 56 20 52 38-4 19-34 33-69 32-33-1-58-14-57-31Z"/>
+      <path fill="#ff8167" d="M113 109c-2-18 32-37 68-37 28 0 50 17 45 33-6 19-39 29-69 27-25-2-43-10-44-23Z"/>
+      <path fill="#f2224a" d="M118 109c0-14 28-32 62-32 23 0 45 14 40 27s-32 25-62 24c-21-1-40-8-40-19Z"/>
+      <path fill="#ce0c3e" d="M120 110q32 20 54 5-13 3-26 0 49 3 66-25 11 14-14 28-46 23-80-8Z"/>
+      <path fill="url(#fresa)" d="M126 98q33-27 71-17l-31 8q-17 29-40 9Zm50 24q24-20 41-23-5 23-41 23Z"/>
+      <path fill="#ff8255" d="M134 103q11-9 29-7l17-4-10 6 15 3-17 1-18 12 7-12Z"/>
+      <use href="#semilla" transform="translate(129 107) rotate(-63)"/>
+      <use href="#semilla" transform="translate(142 97) rotate(-47)"/>
+      <use href="#semilla" transform="translate(146 112) rotate(-103)"/>
+      <use href="#semilla" transform="translate(157 87) rotate(-12)"/>
+      <use href="#semilla" transform="translate(162 103) rotate(-27)"/>
+      <use href="#semilla" transform="translate(168 117) rotate(-152)"/>
+      <use href="#semilla" transform="translate(179 85) rotate(105)"/>
+      <use href="#semilla" transform="translate(184 100) rotate(46)"/>
+      <use href="#semilla" transform="translate(191 113) rotate(110)"/>
+      <use href="#semilla" transform="translate(201 90) rotate(-59)"/>
+      <use href="#semilla" transform="translate(209 103) rotate(68)"/>
+      <path fill="#fff3c0" d="M114 108q1-23 48-33-37 11-48 33Zm56 22q32-4 49-20-10 17-49 20Z"/>
+    </g>
+  </g>
+</svg>

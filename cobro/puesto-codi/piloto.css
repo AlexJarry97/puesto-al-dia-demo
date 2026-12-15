@@ -1,0 +1,88 @@
+@font-face{font-family:PADFraunces;src:url(fuentes/fraunces.woff2) format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:PADDMSans;src:url(fuentes/dm-sans.woff2) format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+.pad-codi{--ink:#103d32;--paper:#faf8f2;--orange:#c34421;--lime:#dffa80;--line:#d9ddd4;--text:#42574f;--serif:PADFraunces,Georgia,serif;container-type:inline-size;isolation:isolate;margin:0 auto;width:100%;max-width:960px;background:var(--paper);border:1px solid var(--line);border-radius:23px;box-shadow:0 14px 34px -20px #103d3233;overflow:hidden;color:var(--ink);text-align:left;font:500 16px/1.5 PADDMSans,"Segoe UI",sans-serif;letter-spacing:normal;color-scheme:light}
+.pad-codi,.pad-codi *{box-sizing:border-box}
+.pad-codi :is(h2,p,ol,li,button,label,small){padding:0;margin:0;border:0;letter-spacing:normal;text-transform:none;text-decoration:none;background:none;color:inherit;font:inherit;box-shadow:none}
+.pad-codi svg{display:block;flex:none}
+.pad-codi :focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.pad-codi .pc-head,.pad-codi .pc-logo,.pad-codi .pc-role,.pad-codi .pc-foot,.pad-codi button,.pad-codi .pc-track,.pad-codi .pc-track li,.pad-codi .pc-track span,.pad-codi .pc-sign{display:flex;align-items:center}
+.pad-codi .pc-head{justify-content:space-between;gap:8px;padding:20px 32px;border-bottom:1px solid var(--line);background:var(--paper)}
+.pad-codi .pc-logo{gap:11px;font:700 30px/1.05 var(--serif);letter-spacing:-1.1px}
+.pad-codi .pc-logo span span{color:var(--orange)}
+.pad-codi .pc-role{font-size:14px;font-weight:650;gap:8px}
+.pad-codi .pc-role svg{width:17px}
+.pad-codi .pc-grid{display:grid;grid-template-columns:41% minmax(0,1fr)}
+.pad-codi .pc-face{position:relative;background:var(--ink);color:var(--paper);text-align:center;display:grid;align-content:center;padding:50px 14px 165px;min-width:0;overflow:hidden}
+.pad-codi .pc-eyebrow{font-size:15px;font-weight:650;color:var(--lime)}
+.pad-codi .pc-price{font:700 clamp(62px,9cqw,88px)/1.18 var(--serif);white-space:nowrap;letter-spacing:-.06em}
+.pad-codi .pc-price small{font:750 16px/1 PADDMSans,"Segoe UI",sans-serif;letter-spacing:.04em;margin-left:-.25em}
+.pad-codi .pc-amount-hint{font-size:16px;margin-top:9px}
+.pad-codi .pc-grove{position:absolute;bottom:-2px;left:0;width:100%;height:auto}
+.pad-codi .pc-ticket{padding:clamp(28px,5cqw,54px) clamp(24px,6cqw,62px);display:grid;align-items:center;min-height:410px;background:#fffefa;min-width:0}
+.pad-codi .pc-track{list-style:none;gap:11px;margin:0 0 29px;font-size:14px;font-weight:600;color:#586860}
+.pad-codi .pc-track li{gap:7px;flex:auto}
+.pad-codi .pc-track li:last-child{flex:none}
+.pad-codi .pc-track li:not(:last-child)::after{content:'';height:1px;background:#ccd3ca;flex:auto;margin-left:4px}
+.pad-codi .pc-track span{font-size:13px;justify-content:center;border:1px solid #a9b7ad;border-radius:50%;width:25px;height:25px}
+.pad-codi .pc-track [aria-current]{font-weight:800;color:var(--orange)}
+.pad-codi .pc-track [aria-current] span{background:var(--orange);color:white;border-color:var(--orange)}
+.pad-codi .pc-track .pc-done span{color:var(--ink);background:#e1f0cd;border-color:transparent}
+.pad-codi .pc-track svg{width:17px;stroke-width:2.7}
+.pad-codi h2{font:700 clamp(28px,4.1cqw,40px)/1.1 var(--serif);letter-spacing:-.045em;text-wrap:balance}
+.pad-codi h2:focus{outline:0}
+.pad-codi p{margin:12px 0 0;color:var(--text);line-height:1.55;text-wrap:pretty}
+.pad-codi button{cursor:pointer;justify-content:center;gap:10px;min-height:46px;width:100%;font-weight:700;border-radius:12px;padding:10px 12px}
+.pad-codi button.pc-main{background:var(--ink);color:white;margin-top:25px;min-height:55px}
+.pad-codi button.pc-quiet{margin-top:7px;font-size:15px}
+.pad-codi .pc-quiet svg{width:17px}
+.pad-codi .pc-main:enabled:hover{background:#1e5846}
+.pad-codi .pc-quiet:enabled:hover{background:#edf2e9}
+.pad-codi .pc-main:disabled{color:#495e52;background:#dfe7dd;cursor:not-allowed}
+.pad-codi label{display:flex;align-items:flex-start;gap:12px;background:var(--paper);border:1px solid var(--line);padding:15px;margin-top:18px;cursor:pointer;border-radius:12px;font-size:15px;font-weight:650}
+.pad-codi input[type=checkbox]{margin:2px 0 0;appearance:auto;flex:none;width:20px;height:20px;accent-color:var(--ink)}
+.pad-codi input[type=checkbox]::before{content:none}
+.pad-codi .pc-foot{justify-content:center;padding:15px 20px;font-size:14px;text-align:center;color:var(--text);border-top:1px solid var(--line)}
+.pad-codi .pc-sign{justify-content:center;width:62px;height:62px;color:var(--ink);background:var(--lime);border-radius:50%;margin:0 0 16px}
+.pad-codi .pc-sign svg{width:36px;height:36px;stroke-width:2.3}
+.pad-codi .pc-warning,.pad-codi .pc-clock{background:#ffead2;color:#9f3618}
+.pad-codi .pc-screen small{display:block;font-size:14px;color:var(--text);margin:12px 0 0}
+.pad-codi .pc-qr{background:white;display:block;padding:10px;margin:20px auto;max-width:100%;width:256px;height:auto;image-rendering:pixelated}
+.pad-codi .pc-live{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+@container(max-width:755px){
+  .pad-codi .pc-grid{grid-template-columns:minmax(0,1fr)}
+  .pad-codi .pc-face{text-align:left;padding:21px 26px;min-height:145px;grid-template-columns:1fr}
+  .pad-codi .pc-grove{width:min(49%,300px);left:auto;right:0}
+  .pad-codi .pc-price{font-size:54px}
+  .pad-codi .pc-price small{font-size:13px}
+  .pad-codi .pc-amount-hint{font-size:14px;margin-top:1px}
+  .pad-codi .pc-head{padding:14px 22px}
+  .pad-codi .pc-logo{font-size:24px;gap:7px}
+  .pad-codi .pc-store{width:36px;height:36px;flex:none}
+  .pad-codi .pc-role{font-size:13px;gap:4px}
+  .pad-codi .pc-ticket{min-height:0;padding:26px}
+  .pad-codi .pc-track{margin-bottom:22px}
+  .pad-codi .pc-foot{font-size:13px;padding:12px 16px}
+}
+@container(max-width:480px){
+  .pad-codi .pc-head{padding:14px 16px}
+  .pad-codi .pc-role{max-width:110px;font-size:12px;line-height:1.25;text-align:right}
+  .pad-codi .pc-face{padding:17px 19px;min-height:125px}
+  .pad-codi .pc-price{font-size:48px}
+  .pad-codi .pc-eyebrow{font-size:14px}
+  .pad-codi .pc-grove{right:0;width:47%}
+  .pad-codi .pc-ticket{padding:23px 19px 16px}
+  .pad-codi .pc-track{font-size:12px;gap:5px}
+  .pad-codi .pc-track li{gap:4px}
+  .pad-codi .pc-track span{width:21px;height:21px;font-size:12px}
+  .pad-codi p{font-size:15px;margin-top:10px}
+  .pad-codi button.pc-main{margin-top:19px;min-height:50px}
+  .pad-codi label{padding:12px;font-size:14px}
+}
+@container(max-width:335px){
+  .pad-codi .pc-logo{font-size:21px;gap:4px}
+  .pad-codi .pc-role{max-width:70px}
+  .pad-codi .pc-role svg{display:none}
+  .pad-codi .pc-ticket{padding:20px 14px 14px}
+  .pad-codi .pc-grove{right:0;width:41%}
+  .pad-codi .pc-track li:not(:last-child)::after{margin:0}
+}
