@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self'; img-src 'self'; style-src 'unsafe-inline'; media-src 'self'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Dos caldos de oso en León. Descubre el pedido, la prueba real de un centavo por CoDi vía pey y el corte de práctica del plugin para WordPress."><link rel="icon" href="./logo/puesto.svg"><title>Puesto al Día · La frutera leonesa</title>
+<style>
+@font-face{font-family:rotulo;src:url(./puesto-al-dia/fuentes/fraunces.woff2);font-weight:100 900}
+@font-face{font-family:puesto;src:url(./puesto-al-dia/fuentes/dm-sans.woff2);font-weight:100 1000}
+*{box-sizing:border-box}body{margin:0;background:#fffae9;color:#0c4036;font:500 18px/1.45 puesto,system-ui,sans-serif}body:before{content:'';display:block;height:10px;background:repeating-linear-gradient(100deg,#cf4a28 0 44px,#ffda91 44px 88px)}main{margin:0 auto;padding:20px;width:min(100%,1140px,calc(125vh + 50px))}header{display:flex;align-items:center;gap:14px;margin-bottom:16px}header img{width:65px}h1{font:820 clamp(28px,4vw,43px)/1 rotulo,Georgia,serif;margin:0;letter-spacing:-.04em}p{margin:3px 0}b{color:#af381f}header small{margin-left:auto;text-align:right}video{display:block;width:100%;aspect-ratio:16/9;border:3px solid #123b31;border-radius:18px;background:#0c4036;box-shadow:0 5px #103d32}nav{display:flex;gap:8px;flex-wrap:wrap;margin:23px 0 15px}button,a{font:700 16px puesto,system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid #0c4036;border-radius:10px;background:transparent;color:#0c4036;padding:10px 14px}button span{color:#a6381f;margin-right:8px}button:hover,button.selected{background:#ffe399}a{background:#0c4036;color:#fff9e7;margin-left:auto}button:focus-visible,a:focus-visible{outline:4px solid #e47632;outline-offset:3px}section{padding:12px 0 14px;border-top:1px solid #0e3e3540;font-size:16px}summary{cursor:pointer;font-weight:750}details{margin-top:12px}details p{max-width:790px;margin-top:8px}@media(max-width:720px){main{padding:14px}header img{width:46px}header p{font-size:14px}header small{font-size:12px}nav{display:grid;grid-template-columns:1fr 1fr}nav a{margin:0;grid-column:1/-1;text-align:center}button{font-size:14px;padding:8px 6px;min-height:44px}}
+nav{align-items:center;gap:6px}button,a{font-size:15px;padding:10px 11px}section{font-size:17px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:18px}
+.dos strong{display:block;font:810 24px rotulo,Georgia,serif;letter-spacing:-.035em;margin-bottom:4px}
+.volver{display:inline-block;margin:2px 6px 8px 0;background:#ffd76d;color:#103d32;border-color:#103d32}
+a:hover,button:hover{background:#ffe7a3;color:#103d32}details{font-size:16px}
+@media(max-width:720px){.dos{grid-template-columns:1fr;gap:12px}section{font-size:16px}button{font-size:14px;padding:8px 4px}}
+</style></head>
+<body><main><header><img src="./logo/puesto.svg" alt=""><div><h1>Puesto al Día<b>.</b></h1><p>La frutera leonesa</p></div><small><strong>CoDi vía pey</strong><br>1 min 24 s</small></header>
+<video id="pelicula" controls playsinline preload="metadata" poster="media/leon.jpg" src="media/puesto-al-dia.mp4" aria-label="Comercial de Puesto al Día con subtítulos integrados"></video>
+<nav aria-label="Saltar a una escena">
+<button data-s="0"><span>0:00</span>En León</button>
+<button data-s="14"><span>0:14</span>Pedido</button>
+<button data-s="29"><span>0:29</span>CoDi real</button>
+<button data-s="51.625"><span>0:52</span>Recarga</button>
+<button data-s="59.5"><span>1:00</span>Corte</button>
+<button data-s="73.25"><span>1:13</span>Despedida</button>
+<a href="media/puesto-al-dia.mp4" download>Descargar video</a></nav>
+<section>
+<div class="dos">
+<p><strong>Un centavo real</strong>El plugin de WordPress solicitó un QR de CoDi vía pey desde AWS. Estas capturas muestran el mismo cobro antes y después de recargar. Protegimos el QR, resumimos la espera y recreamos la autorización en el teléfono.</p>
+<p><strong>Dos vasos de práctica</strong>Los caldos de oso de Vero son un ejemplo sin dinero. Dos vasos de $45 suman $90. Al descontar $41 de costo y sin otros gastos, el margen estimado es de $49 MXN.</p>
+</div>
+<a class="volver" href="./">Probar el pedido de Vero</a>
+<a class="volver" href="./cobro/demo.html">Simular CoDi sin dinero</a>
+<details><summary>Transcripción del comercial</summary><p>En León, hay pedidos que Vero se sabe de memoria.</p><p>¡Vero! Dos caldos de oso grandes, porfa.</p><p>¡Sin cebolla! ¿A poco se me olvida?</p><p>Con Puesto al Día, Vero arma el pedido en WordPress.</p><p>Dos grandes de cuarenta y cinco. ¡Noventa pesos!</p><p>Pero cuando le dicen «ya te pagué»…</p><p>¿cómo sabe Vero que sí le cayó el dinero?</p><p>Lo probamos con un cobro aparte.</p><p>Un centavo de verdad.</p><p>Desde WordPress confirmamos el importe.</p><p>El servidor en AWS le pide a pey</p><p>un código QR para pagar con CoDi.</p><p>Quien paga lo escanea</p><p>y autoriza desde su aplicación bancaria.</p><p>Un minuto y veinticinco segundos después,</p><p>pey confirmó el centavo.</p><p>¿Y si recargas la página?</p><p>El mismo folio, un solo pago.</p><p>Volvamos a los dos vasos de práctica.</p><p>Noventa de venta, menos cuarenta y uno de costo.</p><p>Sin otros gastos,</p><p>quedan cuarenta y nueve pesos de margen.</p><p>La receta, de memoria.</p><p>Las cuentas, en su celular.</p><p>¡Hasta mañana, comadre!</p><p>¡Y sin cebolla!</p><p>Puesto al Día.</p><p>Tu esquina de siempre, tus cuentas claras.</p></details>
+<details><summary>Créditos y producción</summary><p>Vero y su clienta son personajes ficticios. Dirección visual con Carbon, montaje con Codi, animación y locución con Gemini. La música instrumental «Canela» se creó para este comercial con Lyria 4 de Google. Tipografías DM Sans y Fraunces.</p></details>
+</section></main>
+<script>const film=document.getElementById('pelicula'),nav=[...document.querySelectorAll('button')];for(const b of nav)b.onclick=()=>{film.currentTime=Number(b.dataset.s);film.play().catch(()=>film.focus())};film.ontimeupdate=()=>{for(const [i,b] of nav.entries()){const now=film.currentTime>=+b.dataset.s && (!nav[i+1]||film.currentTime<+nav[i+1].dataset.s);b.classList.toggle('selected',now);if(now)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')}}</script></body></html>
