@@ -1,3 +1,1016 @@
+/*! Puesto al Día · QR de ficha de práctica · UTF-8 · 6-H, 6-Q o 16-H.
+ * Biblioteca de Project Nayuki v1.8.0, transformada de TypeScript a JS, encapsulada.
+ * https://github.com/nayuki/QR-Code-generator/blob/v1.8.0/typescript-javascript/qrcodegen.ts
+ * SHA-256 de la fuente: c4749095a91bf9696e3a303998b9905e467094f53041e64393e65e6d887737fd */
+/*
+ * QR Code generator library (TypeScript)
+ *
+ * Copyright (c) Project Nayuki. (MIT License)
+ * https://www.nayuki.io/page/qr-code-generator-library
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of
+ * this software and associated documentation files (the "Software"), to deal in
+ * the Software without restriction, including without limitation the rights to
+ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+ * the Software, and to permit persons to whom the Software is furnished to do so,
+ * subject to the following conditions:
+ * - The above copyright notice and this permission notice shall be included in
+ *   all copies or substantial portions of the Software.
+ * - The Software is provided "as is", without warranty of any kind, express or
+ *   implied, including but not limited to the warranties of merchantability,
+ *   fitness for a particular purpose and noninfringement. In no event shall the
+ *   authors or copyright holders be liable for any claim, damages or other
+ *   liability, whether in an action of contract, tort or otherwise, arising from,
+ *   out of or in connection with the Software or the use or other dealings in the
+ *   Software.
+ */
+;(function () {
+"use strict";
+(function(qrcodegen) {
+    class QrCode {
+        version;
+        errorCorrectionLevel;
+        static encodeText(text, ecl) {
+            const segs = qrcodegen.QrSegment.makeSegments(text);
+            return QrCode.encodeSegments(segs, ecl);
+        }
+        static encodeBinary(data, ecl) {
+            const seg = qrcodegen.QrSegment.makeBytes(data);
+            return QrCode.encodeSegments([
+                seg
+            ], ecl);
+        }
+        static encodeSegments(segs, ecl, minVersion = 1, maxVersion = 40, mask = -1, boostEcl = true) {
+            if (!(QrCode.MIN_VERSION <= minVersion && minVersion <= maxVersion && maxVersion <= QrCode.MAX_VERSION) || mask < -1 || mask > 7) throw new RangeError("Invalid value");
+            let version;
+            let dataUsedBits;
+            for(version = minVersion;; version++){
+                const dataCapacityBits = QrCode.getNumDataCodewords(version, ecl) * 8;
+                const usedBits = QrSegment.getTotalBits(segs, version);
+                if (usedBits <= dataCapacityBits) {
+                    dataUsedBits = usedBits;
+                    break;
+                }
+                if (version >= maxVersion) throw new RangeError("Data too long");
+            }
+            for (const newEcl of [
+                QrCode.Ecc.MEDIUM,
+                QrCode.Ecc.QUARTILE,
+                QrCode.Ecc.HIGH
+            ]){
+                if (boostEcl && dataUsedBits <= QrCode.getNumDataCodewords(version, newEcl) * 8) ecl = newEcl;
+            }
+            let bb = [];
+            for (const seg of segs){
+                appendBits(seg.mode.modeBits, 4, bb);
+                appendBits(seg.numChars, seg.mode.numCharCountBits(version), bb);
+                for (const b of seg.getData())bb.push(b);
+            }
+            assert(bb.length == dataUsedBits);
+            const dataCapacityBits = QrCode.getNumDataCodewords(version, ecl) * 8;
+            assert(bb.length <= dataCapacityBits);
+            appendBits(0, Math.min(4, dataCapacityBits - bb.length), bb);
+            appendBits(0, (8 - bb.length % 8) % 8, bb);
+            assert(bb.length % 8 == 0);
+            for(let padByte = 0xEC; bb.length < dataCapacityBits; padByte ^= 0xEC ^ 0x11)appendBits(padByte, 8, bb);
+            let dataCodewords = [];
+            while(dataCodewords.length * 8 < bb.length)dataCodewords.push(0);
+            bb.forEach((b, i)=>dataCodewords[i >>> 3] |= b << 7 - (i & 7));
+            return new QrCode(version, ecl, dataCodewords, mask);
+        }
+        size;
+        mask;
+        modules = [];
+        isFunction = [];
+        constructor(version, errorCorrectionLevel, dataCodewords, msk){
+            this.version = version;
+            this.errorCorrectionLevel = errorCorrectionLevel;
+            if (version < QrCode.MIN_VERSION || version > QrCode.MAX_VERSION) throw new RangeError("Version value out of range");
+            if (msk < -1 || msk > 7) throw new RangeError("Mask value out of range");
+            this.size = version * 4 + 17;
+            let row = [];
+            for(let i = 0; i < this.size; i++)row.push(false);
+            for(let i = 0; i < this.size; i++){
+                this.modules.push(row.slice());
+                this.isFunction.push(row.slice());
+            }
+            this.drawFunctionPatterns();
+            const allCodewords = this.addEccAndInterleave(dataCodewords);
+            this.drawCodewords(allCodewords);
+            if (msk == -1) {
+                let minPenalty = 1000000000;
+                for(let i = 0; i < 8; i++){
+                    this.applyMask(i);
+                    this.drawFormatBits(i);
+                    const penalty = this.getPenaltyScore();
+                    if (penalty < minPenalty) {
+                        msk = i;
+                        minPenalty = penalty;
+                    }
+                    this.applyMask(i);
+                }
+            }
+            assert(0 <= msk && msk <= 7);
+            this.mask = msk;
+            this.applyMask(msk);
+            this.drawFormatBits(msk);
+            this.isFunction = [];
+        }
+        getModule(x, y) {
+            return 0 <= x && x < this.size && 0 <= y && y < this.size && this.modules[y][x];
+        }
+        drawFunctionPatterns() {
+            for(let i = 0; i < this.size; i++){
+                this.setFunctionModule(6, i, i % 2 == 0);
+                this.setFunctionModule(i, 6, i % 2 == 0);
+            }
+            this.drawFinderPattern(3, 3);
+            this.drawFinderPattern(this.size - 4, 3);
+            this.drawFinderPattern(3, this.size - 4);
+            const alignPatPos = this.getAlignmentPatternPositions();
+            const numAlign = alignPatPos.length;
+            for(let i = 0; i < numAlign; i++){
+                for(let j = 0; j < numAlign; j++){
+                    if (!(i == 0 && j == 0 || i == 0 && j == numAlign - 1 || i == numAlign - 1 && j == 0)) this.drawAlignmentPattern(alignPatPos[i], alignPatPos[j]);
+                }
+            }
+            this.drawFormatBits(0);
+            this.drawVersion();
+        }
+        drawFormatBits(mask) {
+            const data = this.errorCorrectionLevel.formatBits << 3 | mask;
+            let rem = data;
+            for(let i = 0; i < 10; i++)rem = rem << 1 ^ (rem >>> 9) * 0x537;
+            const bits = (data << 10 | rem) ^ 0x5412;
+            assert(bits >>> 15 == 0);
+            for(let i = 0; i <= 5; i++)this.setFunctionModule(8, i, getBit(bits, i));
+            this.setFunctionModule(8, 7, getBit(bits, 6));
+            this.setFunctionModule(8, 8, getBit(bits, 7));
+            this.setFunctionModule(7, 8, getBit(bits, 8));
+            for(let i = 9; i < 15; i++)this.setFunctionModule(14 - i, 8, getBit(bits, i));
+            for(let i = 0; i < 8; i++)this.setFunctionModule(this.size - 1 - i, 8, getBit(bits, i));
+            for(let i = 8; i < 15; i++)this.setFunctionModule(8, this.size - 15 + i, getBit(bits, i));
+            this.setFunctionModule(8, this.size - 8, true);
+        }
+        drawVersion() {
+            if (this.version < 7) return;
+            let rem = this.version;
+            for(let i = 0; i < 12; i++)rem = rem << 1 ^ (rem >>> 11) * 0x1F25;
+            const bits = this.version << 12 | rem;
+            assert(bits >>> 18 == 0);
+            for(let i = 0; i < 18; i++){
+                const color = getBit(bits, i);
+                const a = this.size - 11 + i % 3;
+                const b = Math.floor(i / 3);
+                this.setFunctionModule(a, b, color);
+                this.setFunctionModule(b, a, color);
+            }
+        }
+        drawFinderPattern(x, y) {
+            for(let dy = -4; dy <= 4; dy++){
+                for(let dx = -4; dx <= 4; dx++){
+                    const dist = Math.max(Math.abs(dx), Math.abs(dy));
+                    const xx = x + dx;
+                    const yy = y + dy;
+                    if (0 <= xx && xx < this.size && 0 <= yy && yy < this.size) this.setFunctionModule(xx, yy, dist != 2 && dist != 4);
+                }
+            }
+        }
+        drawAlignmentPattern(x, y) {
+            for(let dy = -2; dy <= 2; dy++){
+                for(let dx = -2; dx <= 2; dx++)this.setFunctionModule(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) != 1);
+            }
+        }
+        setFunctionModule(x, y, isDark) {
+            this.modules[y][x] = isDark;
+            this.isFunction[y][x] = true;
+        }
+        addEccAndInterleave(data) {
+            const ver = this.version;
+            const ecl = this.errorCorrectionLevel;
+            if (data.length != QrCode.getNumDataCodewords(ver, ecl)) throw new RangeError("Invalid argument");
+            const numBlocks = QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+            const blockEccLen = QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver];
+            const rawCodewords = Math.floor(QrCode.getNumRawDataModules(ver) / 8);
+            const numShortBlocks = numBlocks - rawCodewords % numBlocks;
+            const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+            let blocks = [];
+            const rsDiv = QrCode.reedSolomonComputeDivisor(blockEccLen);
+            for(let i = 0, k = 0; i < numBlocks; i++){
+                let dat = data.slice(k, k + shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1));
+                k += dat.length;
+                const ecc = QrCode.reedSolomonComputeRemainder(dat, rsDiv);
+                if (i < numShortBlocks) dat.push(0);
+                blocks.push(dat.concat(ecc));
+            }
+            let result = [];
+            for(let i = 0; i < blocks[0].length; i++){
+                blocks.forEach((block, j)=>{
+                    if (i != shortBlockLen - blockEccLen || j >= numShortBlocks) result.push(block[i]);
+                });
+            }
+            assert(result.length == rawCodewords);
+            return result;
+        }
+        drawCodewords(data) {
+            if (data.length != Math.floor(QrCode.getNumRawDataModules(this.version) / 8)) throw new RangeError("Invalid argument");
+            let i = 0;
+            for(let right = this.size - 1; right >= 1; right -= 2){
+                if (right == 6) right = 5;
+                for(let vert = 0; vert < this.size; vert++){
+                    for(let j = 0; j < 2; j++){
+                        const x = right - j;
+                        const upward = (right + 1 & 2) == 0;
+                        const y = upward ? this.size - 1 - vert : vert;
+                        if (!this.isFunction[y][x] && i < data.length * 8) {
+                            this.modules[y][x] = getBit(data[i >>> 3], 7 - (i & 7));
+                            i++;
+                        }
+                    }
+                }
+            }
+            assert(i == data.length * 8);
+        }
+        applyMask(mask) {
+            if (mask < 0 || mask > 7) throw new RangeError("Mask value out of range");
+            for(let y = 0; y < this.size; y++){
+                for(let x = 0; x < this.size; x++){
+                    let invert;
+                    switch(mask){
+                        case 0:
+                            invert = (x + y) % 2 == 0;
+                            break;
+                        case 1:
+                            invert = y % 2 == 0;
+                            break;
+                        case 2:
+                            invert = x % 3 == 0;
+                            break;
+                        case 3:
+                            invert = (x + y) % 3 == 0;
+                            break;
+                        case 4:
+                            invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 == 0;
+                            break;
+                        case 5:
+                            invert = x * y % 2 + x * y % 3 == 0;
+                            break;
+                        case 6:
+                            invert = (x * y % 2 + x * y % 3) % 2 == 0;
+                            break;
+                        case 7:
+                            invert = ((x + y) % 2 + x * y % 3) % 2 == 0;
+                            break;
+                        default:
+                            throw new Error("Unreachable");
+                    }
+                    if (!this.isFunction[y][x] && invert) this.modules[y][x] = !this.modules[y][x];
+                }
+            }
+        }
+        getPenaltyScore() {
+            let result = 0;
+            for(let y = 0; y < this.size; y++){
+                let runColor = false;
+                let runX = 0;
+                let runHistory = [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ];
+                for(let x = 0; x < this.size; x++){
+                    if (this.modules[y][x] == runColor) {
+                        runX++;
+                        if (runX == 5) result += QrCode.PENALTY_N1;
+                        else if (runX > 5) result++;
+                    } else {
+                        this.finderPenaltyAddHistory(runX, runHistory);
+                        if (!runColor) result += this.finderPenaltyCountPatterns(runHistory) * QrCode.PENALTY_N3;
+                        runColor = this.modules[y][x];
+                        runX = 1;
+                    }
+                }
+                result += this.finderPenaltyTerminateAndCount(runColor, runX, runHistory) * QrCode.PENALTY_N3;
+            }
+            for(let x = 0; x < this.size; x++){
+                let runColor = false;
+                let runY = 0;
+                let runHistory = [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ];
+                for(let y = 0; y < this.size; y++){
+                    if (this.modules[y][x] == runColor) {
+                        runY++;
+                        if (runY == 5) result += QrCode.PENALTY_N1;
+                        else if (runY > 5) result++;
+                    } else {
+                        this.finderPenaltyAddHistory(runY, runHistory);
+                        if (!runColor) result += this.finderPenaltyCountPatterns(runHistory) * QrCode.PENALTY_N3;
+                        runColor = this.modules[y][x];
+                        runY = 1;
+                    }
+                }
+                result += this.finderPenaltyTerminateAndCount(runColor, runY, runHistory) * QrCode.PENALTY_N3;
+            }
+            for(let y = 0; y < this.size - 1; y++){
+                for(let x = 0; x < this.size - 1; x++){
+                    const color = this.modules[y][x];
+                    if (color == this.modules[y][x + 1] && color == this.modules[y + 1][x] && color == this.modules[y + 1][x + 1]) result += QrCode.PENALTY_N2;
+                }
+            }
+            let dark = 0;
+            for (const row of this.modules)dark = row.reduce((sum, color)=>sum + (color ? 1 : 0), dark);
+            const total = this.size * this.size;
+            const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+            assert(0 <= k && k <= 9);
+            result += k * QrCode.PENALTY_N4;
+            assert(0 <= result && result <= 2568888);
+            return result;
+        }
+        getAlignmentPatternPositions() {
+            if (this.version == 1) return [];
+            else {
+                const numAlign = Math.floor(this.version / 7) + 2;
+                const step = this.version == 32 ? 26 : Math.ceil((this.version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+                let result = [
+                    6
+                ];
+                for(let pos = this.size - 7; result.length < numAlign; pos -= step)result.splice(1, 0, pos);
+                return result;
+            }
+        }
+        static getNumRawDataModules(ver) {
+            if (ver < QrCode.MIN_VERSION || ver > QrCode.MAX_VERSION) throw new RangeError("Version number out of range");
+            let result = (16 * ver + 128) * ver + 64;
+            if (ver >= 2) {
+                const numAlign = Math.floor(ver / 7) + 2;
+                result -= (25 * numAlign - 10) * numAlign - 55;
+                if (ver >= 7) result -= 36;
+            }
+            assert(208 <= result && result <= 29648);
+            return result;
+        }
+        static getNumDataCodewords(ver, ecl) {
+            return Math.floor(QrCode.getNumRawDataModules(ver) / 8) - QrCode.ECC_CODEWORDS_PER_BLOCK[ecl.ordinal][ver] * QrCode.NUM_ERROR_CORRECTION_BLOCKS[ecl.ordinal][ver];
+        }
+        static reedSolomonComputeDivisor(degree) {
+            if (degree < 1 || degree > 255) throw new RangeError("Degree out of range");
+            let result = [];
+            for(let i = 0; i < degree - 1; i++)result.push(0);
+            result.push(1);
+            let root = 1;
+            for(let i = 0; i < degree; i++){
+                for(let j = 0; j < result.length; j++){
+                    result[j] = QrCode.reedSolomonMultiply(result[j], root);
+                    if (j + 1 < result.length) result[j] ^= result[j + 1];
+                }
+                root = QrCode.reedSolomonMultiply(root, 0x02);
+            }
+            return result;
+        }
+        static reedSolomonComputeRemainder(data, divisor) {
+            let result = divisor.map((_)=>0);
+            for (const b of data){
+                const factor = b ^ result.shift();
+                result.push(0);
+                divisor.forEach((coef, i)=>result[i] ^= QrCode.reedSolomonMultiply(coef, factor));
+            }
+            return result;
+        }
+        static reedSolomonMultiply(x, y) {
+            if (x >>> 8 != 0 || y >>> 8 != 0) throw new RangeError("Byte out of range");
+            let z = 0;
+            for(let i = 7; i >= 0; i--){
+                z = z << 1 ^ (z >>> 7) * 0x11D;
+                z ^= (y >>> i & 1) * x;
+            }
+            assert(z >>> 8 == 0);
+            return z;
+        }
+        finderPenaltyCountPatterns(runHistory) {
+            const n = runHistory[1];
+            assert(n <= this.size * 3);
+            const core = n > 0 && runHistory[2] == n && runHistory[3] == n * 3 && runHistory[4] == n && runHistory[5] == n;
+            return (core && runHistory[0] >= n * 4 && runHistory[6] >= n ? 1 : 0) + (core && runHistory[6] >= n * 4 && runHistory[0] >= n ? 1 : 0);
+        }
+        finderPenaltyTerminateAndCount(currentRunColor, currentRunLength, runHistory) {
+            if (currentRunColor) {
+                this.finderPenaltyAddHistory(currentRunLength, runHistory);
+                currentRunLength = 0;
+            }
+            currentRunLength += this.size;
+            this.finderPenaltyAddHistory(currentRunLength, runHistory);
+            return this.finderPenaltyCountPatterns(runHistory);
+        }
+        finderPenaltyAddHistory(currentRunLength, runHistory) {
+            if (runHistory[0] == 0) currentRunLength += this.size;
+            runHistory.pop();
+            runHistory.unshift(currentRunLength);
+        }
+        static MIN_VERSION = 1;
+        static MAX_VERSION = 40;
+        static PENALTY_N1 = 3;
+        static PENALTY_N2 = 3;
+        static PENALTY_N3 = 40;
+        static PENALTY_N4 = 10;
+        static ECC_CODEWORDS_PER_BLOCK = [
+            [
+                -1,
+                7,
+                10,
+                15,
+                20,
+                26,
+                18,
+                20,
+                24,
+                30,
+                18,
+                20,
+                24,
+                26,
+                30,
+                22,
+                24,
+                28,
+                30,
+                28,
+                28,
+                28,
+                28,
+                30,
+                30,
+                26,
+                28,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30
+            ],
+            [
+                -1,
+                10,
+                16,
+                26,
+                18,
+                24,
+                16,
+                18,
+                22,
+                22,
+                26,
+                30,
+                22,
+                22,
+                24,
+                24,
+                28,
+                28,
+                26,
+                26,
+                26,
+                26,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28,
+                28
+            ],
+            [
+                -1,
+                13,
+                22,
+                18,
+                26,
+                18,
+                24,
+                18,
+                22,
+                20,
+                24,
+                28,
+                26,
+                24,
+                20,
+                30,
+                24,
+                28,
+                28,
+                26,
+                30,
+                28,
+                30,
+                30,
+                30,
+                30,
+                28,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30
+            ],
+            [
+                -1,
+                17,
+                28,
+                22,
+                16,
+                22,
+                28,
+                26,
+                26,
+                24,
+                28,
+                24,
+                28,
+                22,
+                24,
+                24,
+                30,
+                28,
+                28,
+                26,
+                28,
+                30,
+                24,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30,
+                30
+            ]
+        ];
+        static NUM_ERROR_CORRECTION_BLOCKS = [
+            [
+                -1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                2,
+                2,
+                4,
+                4,
+                4,
+                4,
+                4,
+                6,
+                6,
+                6,
+                6,
+                7,
+                8,
+                8,
+                9,
+                9,
+                10,
+                12,
+                12,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                19,
+                20,
+                21,
+                22,
+                24,
+                25
+            ],
+            [
+                -1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                4,
+                4,
+                4,
+                5,
+                5,
+                5,
+                8,
+                9,
+                9,
+                10,
+                10,
+                11,
+                13,
+                14,
+                16,
+                17,
+                17,
+                18,
+                20,
+                21,
+                23,
+                25,
+                26,
+                28,
+                29,
+                31,
+                33,
+                35,
+                37,
+                38,
+                40,
+                43,
+                45,
+                47,
+                49
+            ],
+            [
+                -1,
+                1,
+                1,
+                2,
+                2,
+                4,
+                4,
+                6,
+                6,
+                8,
+                8,
+                8,
+                10,
+                12,
+                16,
+                12,
+                17,
+                16,
+                18,
+                21,
+                20,
+                23,
+                23,
+                25,
+                27,
+                29,
+                34,
+                34,
+                35,
+                38,
+                40,
+                43,
+                45,
+                48,
+                51,
+                53,
+                56,
+                59,
+                62,
+                65,
+                68
+            ],
+            [
+                -1,
+                1,
+                1,
+                2,
+                4,
+                4,
+                4,
+                5,
+                6,
+                8,
+                8,
+                11,
+                11,
+                16,
+                16,
+                18,
+                16,
+                19,
+                21,
+                25,
+                25,
+                25,
+                34,
+                30,
+                32,
+                35,
+                37,
+                40,
+                42,
+                45,
+                48,
+                51,
+                54,
+                57,
+                60,
+                63,
+                66,
+                70,
+                74,
+                77,
+                81
+            ]
+        ];
+    }
+    qrcodegen.QrCode = QrCode;
+    function appendBits(val, len, bb) {
+        if (len < 0 || len > 31 || val >>> len != 0) throw new RangeError("Value out of range");
+        for(let i = len - 1; i >= 0; i--)bb.push(val >>> i & 1);
+    }
+    function getBit(x, i) {
+        return (x >>> i & 1) != 0;
+    }
+    function assert(cond) {
+        if (!cond) throw new Error("Assertion error");
+    }
+    class QrSegment {
+        mode;
+        numChars;
+        bitData;
+        static makeBytes(data) {
+            let bb = [];
+            for (const b of data)appendBits(b, 8, bb);
+            return new QrSegment(QrSegment.Mode.BYTE, data.length, bb);
+        }
+        static makeNumeric(digits) {
+            if (!QrSegment.isNumeric(digits)) throw new RangeError("String contains non-numeric characters");
+            let bb = [];
+            for(let i = 0; i < digits.length;){
+                const n = Math.min(digits.length - i, 3);
+                appendBits(parseInt(digits.substr(i, n), 10), n * 3 + 1, bb);
+                i += n;
+            }
+            return new QrSegment(QrSegment.Mode.NUMERIC, digits.length, bb);
+        }
+        static makeAlphanumeric(text) {
+            if (!QrSegment.isAlphanumeric(text)) throw new RangeError("String contains unencodable characters in alphanumeric mode");
+            let bb = [];
+            let i;
+            for(i = 0; i + 2 <= text.length; i += 2){
+                let temp = QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)) * 45;
+                temp += QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i + 1));
+                appendBits(temp, 11, bb);
+            }
+            if (i < text.length) appendBits(QrSegment.ALPHANUMERIC_CHARSET.indexOf(text.charAt(i)), 6, bb);
+            return new QrSegment(QrSegment.Mode.ALPHANUMERIC, text.length, bb);
+        }
+        static makeSegments(text) {
+            if (text == "") return [];
+            else if (QrSegment.isNumeric(text)) return [
+                QrSegment.makeNumeric(text)
+            ];
+            else if (QrSegment.isAlphanumeric(text)) return [
+                QrSegment.makeAlphanumeric(text)
+            ];
+            else return [
+                QrSegment.makeBytes(QrSegment.toUtf8ByteArray(text))
+            ];
+        }
+        static makeEci(assignVal) {
+            let bb = [];
+            if (assignVal < 0) throw new RangeError("ECI assignment value out of range");
+            else if (assignVal < 1 << 7) appendBits(assignVal, 8, bb);
+            else if (assignVal < 1 << 14) {
+                appendBits(0b10, 2, bb);
+                appendBits(assignVal, 14, bb);
+            } else if (assignVal < 1000000) {
+                appendBits(0b110, 3, bb);
+                appendBits(assignVal, 21, bb);
+            } else throw new RangeError("ECI assignment value out of range");
+            return new QrSegment(QrSegment.Mode.ECI, 0, bb);
+        }
+        static isNumeric(text) {
+            return QrSegment.NUMERIC_REGEX.test(text);
+        }
+        static isAlphanumeric(text) {
+            return QrSegment.ALPHANUMERIC_REGEX.test(text);
+        }
+        constructor(mode, numChars, bitData){
+            this.mode = mode;
+            this.numChars = numChars;
+            this.bitData = bitData;
+            if (numChars < 0) throw new RangeError("Invalid argument");
+            this.bitData = bitData.slice();
+        }
+        getData() {
+            return this.bitData.slice();
+        }
+        static getTotalBits(segs, version) {
+            let result = 0;
+            for (const seg of segs){
+                const ccbits = seg.mode.numCharCountBits(version);
+                if (seg.numChars >= 1 << ccbits) return Infinity;
+                result += 4 + ccbits + seg.bitData.length;
+            }
+            return result;
+        }
+        static toUtf8ByteArray(str) {
+            str = encodeURI(str);
+            let result = [];
+            for(let i = 0; i < str.length; i++){
+                if (str.charAt(i) != "%") result.push(str.charCodeAt(i));
+                else {
+                    result.push(parseInt(str.substr(i + 1, 2), 16));
+                    i += 2;
+                }
+            }
+            return result;
+        }
+        static NUMERIC_REGEX = /^[0-9]*$/;
+        static ALPHANUMERIC_REGEX = /^[A-Z0-9 $%*+.\/:-]*$/;
+        static ALPHANUMERIC_CHARSET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+    }
+    qrcodegen.QrSegment = QrSegment;
+})(qrcodegen || (qrcodegen = {}));
+(function(qrcodegen) {
+    (function(QrCode) {
+        class Ecc {
+            ordinal;
+            formatBits;
+            static LOW = new Ecc(0, 1);
+            static MEDIUM = new Ecc(1, 0);
+            static QUARTILE = new Ecc(2, 3);
+            static HIGH = new Ecc(3, 2);
+            constructor(ordinal, formatBits){
+                this.ordinal = ordinal;
+                this.formatBits = formatBits;
+            }
+        }
+        QrCode.Ecc = Ecc;
+    })(qrcodegen.QrCode || (qrcodegen.QrCode = {}));
+})(qrcodegen || (qrcodegen = {}));
+(function(qrcodegen) {
+    (function(QrSegment) {
+        class Mode {
+            modeBits;
+            numBitsCharCount;
+            static NUMERIC = new Mode(0x1, [
+                10,
+                12,
+                14
+            ]);
+            static ALPHANUMERIC = new Mode(0x2, [
+                9,
+                11,
+                13
+            ]);
+            static BYTE = new Mode(0x4, [
+                8,
+                16,
+                16
+            ]);
+            static KANJI = new Mode(0x8, [
+                8,
+                10,
+                12
+            ]);
+            static ECI = new Mode(0x7, [
+                0,
+                0,
+                0
+            ]);
+            constructor(modeBits, numBitsCharCount){
+                this.modeBits = modeBits;
+                this.numBitsCharCount = numBitsCharCount;
+            }
+            numCharCountBits(ver) {
+                return this.numBitsCharCount[Math.floor((ver + 7) / 17)];
+            }
+        }
+        QrSegment.Mode = Mode;
+    })(qrcodegen.QrSegment || (qrcodegen.QrSegment = {}));
+})(qrcodegen || (qrcodegen = {}));
+var qrcodegen;
+
+function padFichaQR(texto,estilo='centro') {
+    if (typeof texto !== 'string' || !texto.trim()) {
+        throw new TypeError('Escribe una ficha de texto.');
+    }
+    if (/[\u0000-\u0009\u000b\u000c\u000e-\u001f\u007f\ud800-\udfff]/u.test(texto)) {
+        throw new TypeError('La ficha contiene caracteres no válidos.');
+    }
+    const bytes = new TextEncoder().encode(texto);
+    if (bytes.length > 180) throw new RangeError('La ficha admite hasta 180 bytes UTF-8.');
+
+    // Texto UTF-8 con ECI 26. No se interpolan datos del pedido en el marcado.
+    const {QrCode, QrSegment} = qrcodegen;
+    const segments = [QrSegment.makeEci(26), QrSegment.makeBytes(bytes)];
+    // Una ficha breve cabe en 6-H. Hasta 72 bytes caben en 6-Q.
+    // La versión 6 evita patrones funcionales centrales y reduce la densidad.
+    const code = bytes.length <= 72
+        ? QrCode.encodeSegments(segments, bytes.length <= 56 ? QrCode.Ecc.HIGH : QrCode.Ecc.QUARTILE, 6, 6)
+        : QrCode.encodeSegments(segments, QrCode.Ecc.HIGH, 16, 16);
+
+    // Cuatro módulos libres por lado. La ficha breve usa 41 módulos.
+    const border = 4;
+    const span = code.size + 2 * border;
+    const side = span * 0.14;
+    const inset = (span - side) / 2;
+    // La versión artística conserva los centros oscuros y los patrones de referencia.
+    if(estilo==='arte' && code.size===41){
+        const dark=[],light=[],fixed=[];
+        for(let y=0;y<code.size;y++)for(let x=0;x<code.size;x++){
+            if((x<8&&y<8)||(x>=33&&y<8)||(x<8&&y>=33))continue;
+            const bit=code.getModule(x,y), X=x+4,Y=y+4;
+            if(x===6||y===6||(Math.abs(x-34)<=2&&Math.abs(y-34)<=2)){
+                fixed.push(`<rect x="${X}" y="${Y}" width="1" height="1" fill="${bit?'#101e1b':'white'}"/>`);
+            }else{
+                (bit?dark:light).push(`M${X+.5} ${Y+.5}h.001`);
+            }
+        }
+        const eye=(x,y)=>`<g transform="translate(${x} ${y})">
+           <rect x="-1" y="-1" width="9" height="9" fill="white"/>
+           <rect x=".5" y=".5" width="6" height="6" stroke="#0a221c" stroke-width="1.02" fill="white"/>
+           <rect x="2" y="2" width="3" height="3" fill="#981c18"/></g>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49 49" width="100%" height="100%" aria-hidden="true" fill="none">
+          <path d="M0 0H49V49H0ZM4 4V45H45V4Z" fill="white" fill-rule="evenodd"/>
+          <g stroke-linecap="round"><path stroke="white" stroke-width=".74" d="${light.join('')}"/>
+          <path stroke="#030e0d" stroke-width=".96" d="${dark.join('')}"/></g>
+          ${fixed.join('')}${eye(4,4)}${eye(span-11,4)}${eye(4,span-11)}
+        </svg>`;
+    }
+    const paths = [];
+    for (let y=0; y<code.size; y++) {
+        let x=0;
+        while (x<code.size) {
+            if (!code.getModule(x,y)) { x++; continue; }
+            const start = x;
+            while (x<code.size && code.getModule(x,y)) x++;
+            const width = x-start;
+            paths.push('M'+(start+border)+' '+(y+border)+'h'+width+'v1h-'+width+'z');
+        }
+    }
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+span+' '+span+
+        '" width="100%" height="100%" shape-rendering="crispEdges" role="img" aria-label="Ficha de práctica, sin cobro">'+
+        '<rect width="'+span+'" height="'+span+'" fill="#fff"/>'+
+        '<path fill="#000" d="'+paths.join('')+'"/>'+
+        (estilo==='clasico'?'':'<rect x="'+inset.toFixed(2)+'" y="'+inset.toFixed(2)+'" width="'+side.toFixed(2)+
+        '" height="'+side.toFixed(2)+'" fill="#fff"/>')+'</svg>';
+}
+window.padFichaQR = padFichaQR;
+})();
+
+;
 (() => {
   'use strict';
   const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
@@ -11,21 +1024,25 @@
   // Precio y costo quedan congelados al crear un pedido. Los centavos son enteros.
   const units=['vaso','pieza','bolsa','canasta','kilo','porción','plato'];
   const artKeys=new Set('oso chamoy bomba fresas bionico vasito sandialoca mango tuna lima pina sandia melon papaya fresa platano pepino jicama naranja manzana uva guayaba flor jicaleta yogur mitades'.split(' '));
+  const {giros,alias}={"giros":{"elotes":["vasoelote","mazorca","asado","trolelote","chasca","tuetano","vasolote","sopalote","esquiloco"],"botanas":["duro","durosencillo","duropuerco","chilindrina","bolsa","churritos","papas","cacahuate","japones","tostiloco","cevichurros","cueritos"],"dulces":["paleta","cocada","alegria","tamarindo","pepitoria","rollo","palanqueta","garapinado","jamoncillo","guayabate","charamusca","camote","santaclara"]},"alias":{"vasoelote":["esquite","esquites","elote desgranado","grano de elote","cóctel de elote","elote en vasito","vasolote","trolelote","chasca","chaska"],"mazorca":["mazorca","elote entero","elote hervido","elote en palo","elote preparado"],"asado":["mazorca asada","elote al carbón","elote a las brasas"],"trolelote":["trole","troles","trolelotes","elote en capas","elote de Tampico","esquite con mantequilla"],"chasca":["chasca","chascas","chaska","chaskas","elote con champiñones","esquite de Aguascalientes"],"tuetano":["esquite con tuétano","elote con tuétano","tuétano en vaso"],"vasolote":["vasolote","vasolotes","esquites con totopos","elote a la tarasca","elote de Michoacán"],"sopalote":["sopa instantánea con elote","sopa de fideos con esquites","sopalote","esquites con sopa"],"esquiloco":["esquiloco","esquites locos","frituras con elote","elote en bolsa","dorilocos con esquites"],"duro":["chicharrón preparado","chicharrón de harina","duro de harina","durito preparado","duro con verdura","chimichanga con verdura","viejita con verdura","cacala preparada","chilindrina"],"durosencillo":["duro sencillo","durito con salsa","chicharrón de harina solo","lámina de harina"],"duropuerco":["duro de cerdo","chicharrón de puerco","chicharrón de cerdo","duro de marrano"],"chilindrina":["chilindrina","chilindrina loca","chilindrina de Juárez","duro con frituras","chicharrón de harina mixto"],"bolsa":["frituras de harina","rueditas","duritos","mini duritos","chicharrones de harina","chicharrines"],"churritos":["churros de maíz","churritos","frituras de maíz"],"papas":["papitas","papas de bolsa","papas en hojuelas","papas caseras"],"cacahuate":["cacahuate salado","cacahuates tostados","cacahuates con limón","maní salado"],"japones":["cacahuate japonés","japoneses","cacahuates con cubierta"],"tostiloco":["tostiloco","tostilocos","doriloco","dorilocos","bolsa preparada","frituras preparadas","totopos locos"],"cevichurros":["cevichurro","cevichurros de Culiacán","churritos preparados","churros con salchicha"],"cueritos":["cueritos","cueritos preparados","cueritos de puerco","cueritos en vaso"],"paleta":["paleta de dulce","paleta de espiral","paleta de fresa","piruleta"],"cocada":["cocadas","dulce de coco","coco de leche"],"alegria":["alegría","alegrías","barra de amaranto","amaranto con pasas"],"tamarindo":["tarugo","tarugo de tamarindo","tamarindos","dulce de tamarindo","tamarindo enchilado"],"pepitoria":["pepitoria","pepitorias","oblea con pepitas","oblea de colores"],"rollo":["oblea con cajeta","obleas de cajeta","rollo de cajeta","barquillo de cajeta","oblea de Celaya"],"palanqueta":["palanqueta","palanquetas","barra de cacahuate"],"garapinado":["garapiñados","cacahuate garapiñado","cacahuates garrapiñados","cacahuates dulces"],"jamoncillo":["jamoncillo","jamoncillos","dulce de leche con nuez"],"guayabate":["guayabate","rollito de guayaba","dulce de guayaba","ate de guayaba"],"charamusca":["charamuscas","charamusca de coco","momia de Guanajuato","dulce de piloncillo"],"camote":["camote poblano","camotes de Puebla","dulce de camote","camotito"],"santaclara":["tortitas de Santa Clara","tortita poblana","galleta de pepita","dulce de Puebla"]}};
+  const extras=new Set(Object.values(giros).flat());
+
+  for(const a of 'vasoelote mazorca duro bolsa cacahuate paleta cocada alegria tamarindo pepitoria rollo tostiloco'.split(' '))artKeys.add(a);
   const menuKey='padmx.leon.menu.4';
-  const isSKU=k=>artKeys.has(k)||/^c[a-f0-9]{10}$/.test(k);
+  const isSKU=k=>artKeys.has(k)||extras.has(k)||/^c[a-f0-9]{10}$/.test(k);
   const cash=(x,min=0)=>Number.isSafeInteger(x)&&x>=min&&x<=999900;
   function validItem(v){
     return Array.isArray(v)&&v.length===9&&typeof v[0]==='string'&&v[0].trim()&&v[0].length<=80&&units.includes(v[1])&&cash(v[2],1)&&artKeys.has(v[3])&&
       Array.isArray(v[4])&&v[4].length<=12&&v[4].every(x=>typeof x==='string'&&x.trim()&&x.length<=70)&&typeof v[5]==='boolean'&&cash(v[6])&&cash(v[7],v[1]==='vaso'?1:0)&&cash(v[8]);
   }
   function verified(o){
-    if(!o||!Object.keys(o).every(k=>isSKU(k)&&validItem(o[k]))||!Object.values(o).some(x=>x[5])||Object.keys(o).length>50)throw Error('El menú no se pudo verificar.');
+    if(!o||!Object.keys(o).every(k=>isSKU(k)&&validItem(o[k]))||!Object.values(o).some(x=>x[5])||Object.keys(o).length>100)throw Error('El menú no se pudo verificar.');
     return o;
   }
   const selected=(v,size,parts)=>[v[0],v[1],size==='grande'?v[7]:v[2],v[3],parts,true,size==='grande'?v[8]:v[6],v[7],v[8]];
   const dayOf=s=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit'}).format(s*1000);
   const mxVal=s=>{const t=String(s).trim().replace(',','.');return /^\d{1,4}(\.\d{1,2})?$/.test(t)?Math.round(Number(t)*100):NaN;};
-  const inMenu=v=>v[4].length?'preparados':'fruta';
+
   // La maqueta guarda un registro por folio. No forma parte del transporte WordPress.
   function offline(items, op, args) {
     const key='padmx.leon.pedidos.4';
@@ -82,7 +1099,10 @@
   function mount(root) {
     const cfg = JSON.parse(root.dataset.padmx);
     let items=cfg.items,defaults=cfg.items;
-    if(cfg.local)try{items=verified(JSON.parse(localStorage.getItem(menuKey))||items);}catch{items=defaults;}
+    if(cfg.local)try{
+      const saved=JSON.parse(localStorage.getItem(menuKey));
+      if(saved)items=verified({...verified(saved),...Object.fromEntries(Object.entries(defaults).filter(([k])=>!Object.hasOwn(saved,k)))});
+    }catch{items=defaults;}
     const base = (cfg.local ? location.href : cfg.base).split('#')[0];
     const url = row => `${base}#pedido=${row.order_id}`;
     const loyaltyUrl = `${base}#pilon`;
@@ -196,7 +1216,7 @@
     <path fill="#ffbe4e" d="M12 129h98l-19-3h57v4H12Z"/>
   </g>
 </svg>`;
-    const image=(id)=>`<img src="${safe(cfg.assets+id+'.svg')}" alt="" draggable="false" width="240" height="170">`;
+    const image=(id)=>`<img src="${safe(cfg.assets+id+'.svg'+(cfg.local?'?v=0.5.0':''))}" alt="" draggable="false" width="240" height="170">`;
     const unit=(v,n,sz)=> (v[1]==='porción'&&n>1?'porciones':v[1]+(n===1?'':'s'))+(sz&&sz!=='unico'?' '+sz+(n===1?'':'s'):'');
     const button=(act,label,css='link',props='')=>`<button type="button" class="pd-${css}" data-act="${act}" ${props}>${label}</button>`;
     const home=()=>cfg.merchant?`<a class="pd-return" href="#puesto">${icon('left',17)}Volver al puesto</a>`:'';
@@ -229,21 +1249,21 @@
         <span class="pd-mode">${icon('demo',17)} Simulación</span></div>`;
     }
 
-    const tints={flor:"#ffe2a3",jicaleta:"#ffcbc3",yogur:"#ece1ff",mitades:"#ffe09b",oso:'#d9edb2',bomba:'#ffdaad',chamoy:'#ffce9b',fresas:'#ffd4d5',bionico:'#f2d9f2',vasito:'#d3eee4',sandialoca:'#ffcaca',pina:'#e9efac',sandia:'#ffd0c1',naranja:'#ffe0b7',fresa:'#ffced5',papaya:'#ffdab7',melon:'#f8e6a6',pepino:'#d7eea7',jicama:'#f9e1c0',uva:'#e7d5ed',manzana:'#f7c8c2',guayaba:'#ffe9bb',mango:'#ffde99',tuna:'#ffd5ce',lima:'#dfecab',platano:'#d3eac9'};
+    const tints={vasoelote:'#ffe291',mazorca:'#fce68e',duro:'#ffd8ac',bolsa:'#faddbd',cacahuate:'#fbe5b9',paleta:'#fed2de',cocada:'#ffd6cd',alegria:'#ffebbc',tamarindo:'#ffd1b8',pepitoria:'#e6efab',rollo:'#f4dcb7',tostiloco:'#e3efb2',flor:"#ffe2a3",jicaleta:"#ffcbc3",yogur:"#ece1ff",mitades:"#ffe09b",oso:'#d9edb2',bomba:'#ffdaad',chamoy:'#ffce9b',fresas:'#ffd4d5',bionico:'#f2d9f2',vasito:'#d3eee4',sandialoca:'#ffcaca',pina:'#e9efac',sandia:'#ffd0c1',naranja:'#ffe0b7',fresa:'#ffced5',papaya:'#ffdab7',melon:'#f8e6a6',pepino:'#d7eea7',jicama:'#f9e1c0',uva:'#e7d5ed',manzana:'#f7c8c2',guayaba:'#ffe9bb',mango:'#ffde99',tuna:'#ffd5ce',lima:'#dfecab',platano:'#d3eac9'};
     const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const visible=()=>Object.keys(items).filter(k=>items[k][5]);
     function choose(k){
-      sku=k;parts=[...items[k][4]];size=items[k][1]==='vaso'?'chico':'unico';category=inMenu(items[k]);
+      sku=k;parts=[...items[k][4]];size=items[k][1]==='vaso'?'chico':'unico';category=findGroup(items[k],k);
     }
     function tabs(){
-      const pool=visible().filter(k=>inMenu(items[k])===category&&plain(items[k][0]).includes(plain(query.trim())));
+      const pool=visible().filter(k=>query.trim()?matches(k,query):findGroup(items[k],k)===category);
       return pool.map(k=>{
         const [name,u,c,a]=items[k];
         return `<button type="button" class="pd-fruit pd-${a}" style="--tint:${tints[a]}" data-act="fruit" data-code="${k}" aria-pressed="${sku===k}">
         <span class="pd-art">${image(a)}</span><span class="pd-checked">${icon('check',17)}</span>
         <span class="pd-label">${safe(name)}</span><span class="pd-price"><strong>${money(c)}</strong> / ${u==='vaso'?'chico':u}</span>
         </button>`;
-      }).join('')||`<p class="mx-nada">No hay coincidencias en esta sección.</p>`;
+      }).join('')||`<div class="mx-nada"><p>No hay coincidencias en tu puesto.</p>${button('menu','Ver todas las plantillas','manage')}</div>`;
     }
     const amount=(v)=>`<span class="pd-money">${money(v)} <small>MXN</small></span>`;
     function line(v,n,sz,detail=false){
@@ -257,7 +1277,42 @@
         ${v[4].length?`<div class="mx-build"><b>¿Qué le ponemos?</b><div>${v[4].map((x,i)=>button('part',(parts.includes(x)?icon('check',14):icon('plus',14))+safe(x),'chip',`data-key="${i}" aria-pressed="${parts.includes(x)}"`)).join('')}</div><small>${ready?'Quita o agrega al gusto. Precio fijo por tamaño.':'Elige al menos un ingrediente.'}</small></div>`:''}
         <div class="pd-qty"><span>Cantidad</span><div>${q('less','minus','Quitar una unidad',quantity<=1)}<output aria-label="Unidades">${quantity}</output>${q('more','plus','Agregar una unidad',quantity>=9)}</div></div>
         <div class="pd-total">Total ${amount(quantity*bill()[2])}</div>
-        ${button('create','Crear pedido '+icon('arrow'),'main',ready?'':'disabled')}</div>`;
+        ${button('create','Crear pedido '+icon('arrow'),'main',ready?'':'disabled')}
+        ${button('showqr','Ver ficha con QR','link',ready?'':'disabled')}</div>`;
+    }
+    function ficha(){
+      const v=bill();
+      const detail=quantity+' '+unit(v,quantity,size)+' · '+money(quantity*v[2])+' MXN';
+      const label=String(v[0]).replace(/[\r\n\u202a-\u202e\u2066-\u2069]/g,' ').trim();
+      const text='Sin cobro\n'+quantity+' x '+label+(size==='unico'?'':' ('+size+')')+'\n'+money(quantity*v[2])+' MXN';
+      if(new TextEncoder().encode(text).length>180||/(?:https?:|www\.|@|\w+\.\w{2,})/i.test(label)){
+        say('Para el QR usa un nombre breve sin enlaces ni correos.');err.textContent='Para el QR usa un nombre breve sin enlaces ni correos.';return;
+      }
+      const dlg=document.createElement('dialog');
+      dlg.className='mx-ficha';dlg.setAttribute('aria-labelledby','mx-q-title');
+      const estilos=['arte','centro','clasico'];
+      const short=new TextEncoder().encode(text).length<=72;
+      const fruitArt={fresa:'fresa',fresas:'fresa',sandialoca:'sandia',sandia:'sandia',mango:'mango',flor:'mango',chamoy:'mango'}[v[3]];
+      const art=fruitArt?'qr-'+fruitArt:v[3];
+      dlg.dataset.fruit=fruitArt||'puesto';
+      dlg.innerHTML=`<div class="mx-qrhead"><b>Ficha de práctica</b><button type="button" aria-label="Cerrar ficha">Cerrar ×</button></div>
+        <div class="mx-sticker"><span>${image(v[3])}</span><div><h2 id="mx-q-title">${safe(label)}</h2><strong>${safe(detail)}</strong></div></div>
+        <div class="mx-modes" role="group" aria-label="Estilo del QR">${estilos.map((s,i)=>`<button type="button" data-mode="${s}" ${!short&&!i?'hidden':''}>${['Ilustrado','Al centro','Clásico'][i]}</button>`).join('')}</div>
+        <div class="mx-code" aria-hidden="true"></div>
+        <p>Escanea para ver tu pedido. <b>Sin cobro.</b></p>
+        <small>Si tu cámara no lo lee, elige Clásico.</small>`;
+      const draw=mode=>{
+        const slot=dlg.querySelector('.mx-code');
+        slot.dataset.style=mode;
+        slot.innerHTML=(mode==='clasico'?'':image(art))+window.padFichaQR(text,mode);
+        dlg.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode?'true':'false'));
+      };
+      dlg.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>draw(el.dataset.mode)));
+      draw(short?'arte':'centro');
+      root.append(dlg);
+      dlg.querySelector('button').onclick=()=>dlg.close();
+      dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+      dlg.showModal();
     }
 
     const productRows=(list)=>list.length?`<div class="pd-orders">${list.map(r=>`<button type="button" data-act="select" data-id="${r.order_id}" aria-label="Ver pedido ${ref(r)} · ${safe(r.item[0])} · ${labels[r.status]}">
@@ -271,11 +1326,12 @@
     function counter(){
       if(!items[sku]?.[5])choose(visible()[0]);
       const cat=(k,s)=>button('category',s,'cat',`data-key="${k}" aria-pressed="${category===k}"`);
-      return `<div class="mx-bar"><h2 tabindex="-1">¿Qué se te antoja?</h2><div>${button('menu','Mi menú · '+(regiones[regionActual()]?.[0]||'Propio'),'manage')}${button('today',icon('paper',17)+'Corte del día','manage')}</div></div>
+      return `<div class="mx-bar"><h2 tabindex="-1">¿Qué se te antoja?</h2><div>${button('menu','Mi menú · '+(regiones[regionActual()]?.[0]||groups[regionActual()]||'Propio'),'manage')}${button('today',icon('paper',17)+'Corte del día','manage')}</div></div>
       ${message?`<p class="mx-note" role="status">${safe(message)}</p>`:''}
+      <div class="mx-banner"><strong>Plantillas</strong>${Object.keys(giros).map((g,i)=>button('quick',image(['vasoelote','duro','paleta'][i])+groups[g],'snack',`data-key="${g}"`)).join('')}${button('menu','Frutas y más '+icon('arrow',16),'link')}</div>
       <div class="pd-layout mx-layout"><section class="pd-choice">
-        <div class="mx-toolbar"><div>${cat('preparados','Preparados')}${cat('fruta','Fruta fresca')}</div>
-        <input aria-label="Buscar en la sección" type="search" placeholder="Buscar en la sección" maxlength="32" value="${safe(query)}" data-search></div>
+        <div class="mx-toolbar"><div>${Object.entries(groups).filter(([c])=>visible().some(k=>findGroup(items[k],k)===c)).map(([k,t])=>cat(k,t)).join('')}</div>
+        <input aria-label="Buscar en mi puesto" type="search" placeholder="Buscar en mi puesto" maxlength="32" value="${safe(query)}" data-search></div>
         <div class="pd-fruits" role="group" aria-label="Producto">${tabs()}</div>
       </section>
       <section class="pd-receipt" aria-label="Pedido actual">${ticket()}</section></div>
@@ -305,6 +1361,7 @@
       <p class="pd-sub">Solo pedidos confirmados de práctica. ${rows.length>=1000?'Corte parcial de los últimos 1,000 pedidos.':''} Precios y costos de ejemplo en MXN.</p>
       <div class="mx-summary">${stat('Ventas · '+r.qty+(r.qty===1?' pedido':' pedidos'),money(r.total))}${stat('Costo de lo vendido',money(r.cost))}${stat('Otros gastos',money(r.fees))}${stat(net<0?'Pérdida estimada':'Ganancia estimada',money(net))}</div>
       <div class="mx-bar mx-mini"><h3>${r.chico+r.grande} ${r.chico+r.grande===1?'vaso vendido':'vasos vendidos'}</h3><span>${r.chico} chico${r.chico===1?'':'s'} · ${r.grande} grande${r.grande===1?'':'s'}</span></div>
+      <div class="mx-units">${units.filter(u=>u!=='vaso').map(u=>{const n=r.group.filter(x=>x[1]===u).reduce((sum,x)=>sum+x[2],0);return n?`<b>${n} ${unit(['',u],n)}</b>`:'';}).join('')}</div>
       <div class="mx-table"><table><thead><tr>${['Producto','Presentación','Unidades','Ventas','Costo','Margen bruto'].map(x=>`<th>${x}</th>`).join('')}</tr></thead>
       <tbody>${r.group.map(([name,unit,n,t,c])=>`<tr><th>${safe(name)}</th><td>${safe(unit)}</td><td>${n}</td><td>${money(t)}</td><td>${money(c)}</td><td>${money(t-c)}</td></tr>`).join('')||'<tr><td colspan="6">Aún no hay ventas confirmadas para este día.</td></tr>'}</tbody></table></div>
       <div class="mx-fees"><label>Otros gastos del día (MXN)<input inputmode="decimal" data-fee value="${(r.fees/100).toFixed(2)}"></label>${button('fee','Guardar gastos','manage')}
@@ -324,30 +1381,127 @@
       cdmx:['Ciudad de México','flor','jicaleta','chamoy','vasito','sandialoca','fresas'],
       puebla:['Puebla','yogur','mitades','bionico','fresas','vasito']
     };
+    const stateNames='Aguascalientes|Baja California|Baja California Sur|Campeche|Chiapas|Chihuahua|Ciudad de México|Coahuila|Colima|Durango|Estado de México|Guanajuato|Guerrero|Hidalgo|Jalisco|Michoacán|Morelos|Nayarit|Nuevo León|Oaxaca|Puebla|Querétaro|Quintana Roo|San Luis Potosí|Sinaloa|Sonora|Tabasco|Tamaulipas|Tlaxcala|Veracruz|Yucatán|Zacatecas'.split('|');
+    const labelByState=s=>{
+      if(s==='Aguascalientes')return ['chasca','Chasca'];
+      if(s==='Michoacán')return ['vasolote','Vasolote'];
+      if(['Tamaulipas','Veracruz'].includes(s))return ['trolelote','Trolelote'];
+      if(['Baja California','Baja California Sur','Sonora'].includes(s))return ['vasoelote','Cóctel de elote'];
+      if(s==='Durango')return ['vasoelote','Elote desgranado'];
+      if(['Guanajuato','Jalisco','Chihuahua','Coahuila','Nuevo León','San Luis Potosí','Sinaloa','Zacatecas'].includes(s))return ['vasoelote','Elote en vaso'];
+      return ['vasoelote','Esquites'];
+    };
+    const fruitKeys=Object.keys(defaults).filter(id=>!extras.has(id)&&!defaults[id][4].length);
+    const groups={preparados:'Preparados',fruta:'Fruta fresca',elotes:'Elotes',botanas:'Botanas',dulces:'Dulces'};
+    const names=['Elote en vaso','Esquites','Esquite','Cóctel de elote','Elote desgranado'];
+    const findGroup=(v,k)=>Object.keys(giros).find(t=>giros[t].includes(k))||
+      (!Object.hasOwn(defaults,k)?Object.keys(giros).find(t=>giros[t].includes(v[3])):null)||
+      (v[4].length?'preparados':'fruta');
+    const matches=(k,q)=>[items[k][0],defaults[k]?.[0],...(alias[k]||[]),...(k==='vasoelote'?names:[])].some(t=>t&&plain(t).includes(plain(q.trim())));
+    let state='Guanajuato',kind='',mix=false;
+    const placeKey='padmx.entidad.5.'+(cfg.local?'practica':base);
+    try{const saved=localStorage.getItem(placeKey);if(stateNames.includes(saved))state=saved;}catch{}
     function regionActual(){
-      const grupo=Object.keys(regiones).find(k=>Object.keys(defaults).filter(id=>defaults[id][4].length).every(id=>items[id][5]===regiones[k].includes(id)));
-      return grupo||'propio';
+      const active=Object.keys(giros).filter(t=>giros[t].some(k=>items[k]?.[5]));
+      if(active.length)return active.length===1&&visible().every(k=>giros[active[0]].includes(k))?active[0]:'propio';
+      return Object.keys(regiones).find(k=>Object.keys(defaults).filter(id=>!extras.has(id)&&defaults[id][4].length).every(id=>items[id][5]===regiones[k].includes(id)))||'propio';
     }
-    function selector(){
-      return `<div class="mx-regions" aria-label="Menús precargados">${Object.entries(regiones).map(([k,[name,...choices]])=>
-        `<button data-act="preset" data-key="${k}" type="button" aria-pressed="${regionActual()===k}">${image(choices[0])}<span>${name}<small>${choices.length} preparados</small></span></button>`).join('')}</div>`;
+    function setup(){
+      return `<section class="mx-calle"><div class="mx-bar"><div><h3>¿Qué vendes?</h3></div><label>Estado <select data-place>${stateNames.map(s=>`<option ${s===state?'selected':''}>${s}</option>`).join('')}</select></label></div>
+        <div class="mx-kinds">${Object.keys(giros).map((k,i)=>`<button data-act="kind" data-key="${k}" type="button" aria-pressed="${kind===k}" style="--tone:${['#ffe59b','#ffd5b2','#ffcbd9'][i]}">${image(['vasoelote','duro','cocada'][i])}<span>${groups[k]}<small>${giros[k].length} productos</small></span></button>`).join('')}</div>
+        <div data-design>${preview()}</div></section>`;
     }
-    async function applyRegion(k){
-      const [name,...choices]=regiones[k];
-      const data=Object.fromEntries([...choices,...Object.keys(items).filter(id=>!choices.includes(id))].map(id=>{
-        const v=[...items[id]];if(defaults[id]?.[4].length)v[5]=choices.includes(id);return [id,v];
+    function choices(){
+      if(!kind)return [];
+      const ids=[...giros[kind]];
+      const first=kind==='elotes'?labelByState(state)[0]:kind==='dulces'&&state==='Puebla'?'camote':kind==='botanas'&&state==='Chihuahua'?'chilindrina':ids[0];
+      return [first,...ids.filter(k=>k!==first)];
+    }
+    function localName(k){
+      const n=items[k][0];
+      if(k==='vasoelote'&&names.includes(n))return labelByState(state)[0]===k?labelByState(state)[1]:'Elote en vaso';
+      if(k==='duro'&&['Duro preparado','Chicharrón preparado'].includes(n))return state==='Guanajuato'?'Duro preparado':'Chicharrón preparado';
+      return n;
+    }
+    function preview(){
+      if(!kind)return '<p>Elige un giro para ver sus productos antes de agregarlos. Los precios y costos son de ejemplo.</p>';
+      const list=choices();
+      return `<div class="mx-sample"><strong>${groups[kind]} en ${state}</strong>
+        <p>${kind==='elotes'?'En algunas ciudades cambian el nombre y la receta. Revisa los ingredientes de cada vaso.':kind==='botanas'?'Separamos el chicharrón de harina y el de cerdo para que cada receta tenga su propio costo.':'Puedes vender por pieza o bolsa. Cambia la unidad al editar cada dulce.'}</p>
+        <div class="mx-choose">${list.map(k=>`<label><input type="checkbox" checked data-sel="${k}"><span>${safe(localName(k))}<small>${money(items[k][2])} / ${items[k][1]==='vaso'?'chico':items[k][1]}</small></span></label>`).join('')}</div>
+        <label class="mx-mix"><input type="checkbox" data-mix ${mix?'checked':''}> Conservar también lo que ya vendo</label>
+        <p data-help>${notice()}</p>
+        <div class="mx-tools">${button('install','Usar selección','main')+button('cancelkind','Cancelar','manage')}</div><span role="alert" data-warning></span></div>`;
+    }
+    function notice(){return mix?'Se suman los productos marcados al menú actual.':'Los demás productos de ejemplo quedarán ocultos. Conservamos tus productos propios, precios, recetas y ventas.';}
+    async function applyTemplate(k){
+      const fruit=Object.hasOwn(regiones,k);
+      if(!fruit&&!Object.hasOwn(giros,k))return;
+      const list=fruit?[...regiones[k].slice(1),...fruitKeys]:[...main.querySelectorAll('[data-sel]:checked')].map(e=>e.dataset.sel).filter(x=>giros[k].includes(x));
+      if(!list.length){main.querySelector('[data-warning]').textContent='Marca al menos un producto.';return;}
+      const data=Object.fromEntries([...list,...Object.keys(items).filter(id=>!list.includes(id))].map(id=>{
+        const v=[...items[id]];
+        if(Object.hasOwn(defaults,id)){
+          if(list.includes(id)){
+            if(!fruit)v[0]=localName(id);
+            v[5]=true;
+          }else if(fruit||!mix)v[5]=false;
+        }
+        return [id,v];
       }));
-      items=verified((await request('save_menu',{menu:JSON.stringify(data)})).items);
-      choose(choices[0]);quantity=1;query='';message='Menú de '+name+' listo. Conservamos tus precios y recetas.';
+      items=verified((await request('save_menu',{menu:JSON.stringify(verified(data))})).items);
+      choose(list[0]);quantity=1;query='';active='';
+      message=(fruit?regiones[k][0]:groups[k])+' · Menú guardado. En Mi menú puedes ajustar precios y costos.';
+      kind='';mix=false;
       await render();root.scrollIntoView({block:'start'});
     }
-
-    function admin(){
-      return toolbar('Mi menú')+`<p class="pd-sub">Elige un menú para activar sus preparados. Conservamos tus precios, tus recetas y los productos que agregaste.</p>${selector()}<div class="mx-tools">${button('add','+ Nuevo producto','manage')}<span>${visible().length} disponibles · ${Object.keys(items).length} en tu menú</span></div>
-        <p class="pd-sub">Cambia las recetas, los precios y tus costos. Puedes ocultar lo que se terminó. ${cfg.local?'Se guarda en este navegador de práctica.':'Se guarda en este WordPress de práctica.'}</p>
-        <div class="mx-list">${Object.entries(items).map(([k,v])=>`<button type="button" data-act="edit" data-code="${k}">
-          ${image(v[3])}<span>${safe(v[0])}<small>${v[5]?money(v[2])+(v[1]==='vaso'?' · '+money(v[7]):' / '+v[1]):'Oculto'}</small></span> ${icon('arrow',18)}</button>`).join('')}</div>`;
+    function selector(){
+      return `<h3>Fruta y preparados</h3><p class="pd-sub">Elige la carta de una ciudad para cambiar los ejemplos por sus preparados y 15 frutas frescas. Tus productos propios se conservan.</p><div class="mx-regions" aria-label="Menús precargados">${Object.entries(regiones).map(([k,[name,...choices]])=>
+        `<button data-act="preset" data-key="${k}" type="button" aria-pressed="${regionActual()===k}">${image(choices[0])}<span>${name}<small>${choices.length} preparados</small></span></button>`).join('')}</div>`;
     }
+    function editorRows(q=''){
+      const keys=Object.keys(items).filter(k=>matches(k,q)).sort((a,b)=>Number(items[b][5])-Number(items[a][5]));
+      return keys.map(k=>{
+        const v=items[k];
+        return `<button type="button" data-act="edit" data-code="${k}">
+          ${image(v[3])}<span>${safe(v[0])}<small>${v[5]?money(v[2])+(v[1]==='vaso'?' · '+money(v[7]):' / '+v[1]):'Oculto · Editar'}</small></span> ${icon('arrow',18)}</button>`;
+      }).join('')||'<p>Sin resultados. Puedes agregar un producto.</p>';
+    }
+    function admin(){
+      return toolbar('Mi menú')+setup()+selector()+`<div class="mx-tools">${button('add','+ Nuevo producto','manage')}<span>${visible().length} disponibles · ${Object.keys(items).length} en tu menú</span>
+        <input type="search" data-editsearch maxlength="40" placeholder="Busca por nombre local" aria-label="Buscar productos para editar"></div>
+        <p class="pd-sub">Toca un producto para cambiar su nombre, receta, precio o costo y marcar su disponibilidad. ${cfg.local?'Se guarda en este navegador de práctica.':'Se guarda en este WordPress de práctica.'}</p>
+        <div class="mx-list">${editorRows()}</div>`;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     function editor(id){
       draftId=id;
       const v=items[id]||['','vaso',3000,'vasito',[],true,1500,4500,2100];
@@ -355,16 +1509,16 @@
       const field=(label,key,x,extra='')=>`<label>${label}<input name="${key}" maxlength="40" autocomplete="off" value="${safe(x)}" ${extra}></label>`;
       const opts=(options,key)=>options.map(([k,t])=>`<option value="${k}" ${k===key?'selected':''}>${safe(t)}</option>`).join('');
       const price=(label,key,x)=>field(label,key,val(x),'inputmode="decimal"');
-      const all=[...new Set([...Object.values(defaults).flatMap(z=>z[4]),'Naranja','Tuna','Uva','Guayaba','Cacahuate','Coco','Tamarindo','Sin picante'])].filter(x=>x!=='Sin picante');
+      const all=[...new Set([...Object.values(defaults).filter(z=>findGroup(z,z[3])===findGroup(v,id)).flatMap(z=>z[4]),'Naranja','Tuna','Uva','Guayaba','Cacahuate','Coco','Tamarindo','Sin picante'])].filter(x=>x!=='Sin picante');
       return toolbar(id?'Editar producto':'Nuevo producto')+`<div class="mx-editor">
         <section class="mx-form">
         <div>${field('Nombre','title',v[0],'placeholder="Ej. Vaso del Coecillo"')}<label>Unidad<select name="unit">${opts(units.map(x=>[x,x]),v[1])}</select></label></div>
-        <div><label>Ilustración<select name="art">${opts(Object.entries(defaults).map(([k,x])=>[k,x[0]]),v[3])}</select></label><label><input type="checkbox" name="show" ${v[5]?'checked':''}>Disponible</label></div>
-        <p>En el costo incluye fruta, aderezos, vaso y tapa. Usa el costo promedio de tu receta.</p>
-        <div>${price('Precio base / chico','price',v[2])}${price('Costo base / chico','cost',v[6])}</div>
+        <div><label>Ilustración<select name="art">${opts([...artKeys].map(k=>[k,defaults[k][0]]),v[3])}</select></label><label><input type="checkbox" name="show" ${v[5]?'checked':''}>Disponible</label></div>
+        <p>Incluye insumos, empaques y mermas en tu costo por unidad. Las cantidades de ejemplo se pueden cambiar.</p>
+        <div>${price('¿A cuánto lo vendes?','price',v[2])}${price('¿Cuánto te cuesta?','cost',v[6])}</div><small data-presentation>${v[1]==='vaso'?'Importes por vaso chico.':'Importes por '+v[1]+'.'}</small>
         <div data-large ${v[1]==='vaso'?'':'hidden'}>${price('Precio grande','big',v[7]||v[2])}${price('Costo grande','bigcost',v[8]||v[6])}</div>
         <label>Receta del preparado<textarea name="parts" maxlength="445" rows="3" placeholder="Mango, piña, limón, chamoy">${safe(v[4].join(', '))}</textarea></label>
-        <p>Hasta 12 ingredientes, separados por comas. Déjalo vacío para vender fruta fresca.</p>
+        <p>Hasta 12 ingredientes, separados por comas. Es opcional.</p>
         <div class="mx-presets">${all.map(x=>button('addpart','+ '+safe(x),'chip',`data-key="${safe(x)}"`)).join('')}</div>
         <div class="mx-error" role="alert"></div>
         <div>${button('cancelmenu','Cancelar','manage')}${button('save','Guardar producto','main')}</div>
@@ -379,7 +1533,7 @@
       if(!v[0]||/^[=+\-@]|[<>]/.test(v[0]))throw Error('Escribe un nombre que empiece con una letra o número.');
       if(v[4].length>12||v[4].some(x=>x.length>35||/[<>]/.test(x)))throw Error('Usa hasta 12 ingredientes de 35 caracteres cada uno.');
       if(!validItem(v))throw Error('Revisa el precio y el costo en pesos, con dos decimales como máximo. El precio debe ser mayor que cero.');
-      if(!draftId&&Object.keys(items).length>=50)throw Error('Tu menú tiene 50 productos. Edita uno existente.');
+      if(!draftId&&Object.keys(items).length>=100)throw Error('Tu menú tiene 100 productos. Edita uno existente.');
       const id=draftId||'c'+Array.from(crypto.getRandomValues(new Uint8Array(5)),x=>x.toString(16).padStart(2,'0')).join('');
       const update={...items,[id]:v};
       if(!Object.values(update).some(x=>x[5]))throw Error('Deja al menos un producto disponible.');
@@ -472,8 +1626,17 @@
         rows=(await request('list')).map(valid);
         const r=rows.find(r=>r.order_id===active);
         if(active&&!r)active='';
+        // Enlaces de muestra para la demo estática. Respetan la carta del vendedor.
+        const sample=cfg.local&&!opened&&/^#qr-(fresa|mango|sandia|pina|melon|tuna)$/.exec(location.hash)?.[1];
+        const previewFruit=sample&&visible().includes(sample);
+        if(cfg.local&&!opened&&location.hash==='#fruta'){
+          const first=visible().find(k=>findGroup(items[k],k)==='fruta');
+          if(first)choose(first);
+        }
+        if(previewFruit)choose(sample);
         main.innerHTML=r?order(r,false):view==='pedidos'?history():counter();
         observe();
+        if(previewFruit)ficha();
       }
       if(opened)main.querySelector('h2')?.focus({preventScroll:true});
       opened=true;
@@ -501,8 +1664,16 @@
         }
 
         if(cfg.merchant){
-          if(action==='preset'){await applyRegion(el.dataset.key);return;}
-          if(action==='menu'||action==='cancelmenu'){stop();main.innerHTML=admin();main.scrollIntoView({block:'start'});return;}
+          if(action==='preset'){await applyTemplate(el.dataset.key);return;}
+          if(action==='showqr'){ficha();return;}
+          if(action==='quick'||action==='kind'||action==='cancelkind'){
+            stop();kind=el.dataset.key||'';mix=false;
+            main.innerHTML=admin();main.scrollIntoView({block:'start'});
+            if(kind)main.querySelector('[data-act=kind][aria-pressed=true]')?.focus({preventScroll:true});
+            return;
+          }
+          if(action==='install'){await applyTemplate(kind);return;}
+          if(action==='menu'||action==='cancelmenu'){stop();kind='';mix=false;main.innerHTML=admin();main.scrollIntoView({block:'start'});return;}
           if(action==='add'||action==='edit'){main.innerHTML=editor(el.dataset.code||'');main.querySelector('[name=title]').focus();return;}
           if(action==='addpart'){
             const input=main.querySelector('[name=parts]');
@@ -529,7 +1700,7 @@
           if(action==='category'){
             const group=el.dataset.key;
             category=group;query='';message='';
-            const first=visible().find(k=>inMenu(items[k])===group);
+            const first=visible().find(k=>findGroup(items[k],k)===group);
             if(first)choose(first);
             main.innerHTML=counter();
             main.querySelector('.pd-cat[aria-pressed=true]')?.focus({preventScroll:true});return;
@@ -587,9 +1758,19 @@
       }finally{busy=false;root.removeAttribute('aria-busy');if(location.hash!==hash){active='';run('navigate');}}
     }
     root.addEventListener('input',e=>{
+      if(e.target.matches('[data-editsearch]'))main.querySelector('.mx-list').innerHTML=editorRows(e.target.value);
       if(e.target.matches('[data-search]')){query=e.target.value;main.querySelector('.pd-fruits').innerHTML=tabs();}
     });
     root.addEventListener('change',e=>{
+      if(e.target.matches('[data-place]')){
+        state=e.target.value;
+        try{localStorage.setItem(placeKey,state);}catch{}
+        const keep=new Set([...main.querySelectorAll('[data-sel]:checked')].map(c=>c.dataset.sel));
+        main.querySelector('[data-design]').innerHTML=preview();
+        main.querySelectorAll('[data-sel]').forEach(c=>c.checked=keep.has(c.dataset.sel));return;
+      }
+      if(e.target.matches('[data-mix]')){mix=e.target.checked;main.querySelector('[data-help]').textContent=notice();return;}
+      if(e.target.matches('[name=unit]'))main.querySelector('[data-presentation]').textContent=e.target.value==='vaso'?'Importes por vaso chico.':'Importes por '+e.target.value+'.';
       if(e.target.matches('[data-day]')&&/^\d{4}-\d\d-\d\d$/.test(e.target.value)){day=e.target.value;main.innerHTML=corte();}
       if(e.target.matches('[name=unit]'))main.querySelector('[data-large]').hidden=e.target.value!=='vaso';
       if(e.target.matches('[name=art]')&&artKeys.has(e.target.value)){const p=main.querySelector('.mx-preview');p.style.background=tints[e.target.value];p.innerHTML=image(e.target.value);}

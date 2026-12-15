@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <g id="limon"><path fill="#148757" stroke="#093f36" stroke-width="3.2" d="M-31-3 1-9 31-3Q29 24 1 27-24 26-31-3Z"/><path fill="#99d136" d="M-29 0Q-13 37 21 11 11 27-6 23-25 20-29 0Z"/><path fill="#fffcc2" stroke="#093f36" stroke-width="1.8" d="M-29-3 0-9 30-3C20 24-17 27-29-3Z"/><path fill="#c8df20" d="M-25-2-6-5-17 9ZM-15 10-4-3-5 14ZM-2 15 0-4 7 13ZM10 12 4-4 19 6ZM21 4 8-5 26-2Z"/><path fill="#86b72f" d="M-13 9-8 4-8 12ZM3 9l2 3-5 1Zm13-4-6 4-2-6Z"/><path fill="#fff" d="M-22 0-9-4-18 1Z"/></g>
+    <g id="salsa"><path fill="#da1428" stroke="#811329" stroke-width="1.9" d="M-47-7C-31 8-17-16-2-8 9-4 14 1 25-2L48-9 46-1Q39-1 38 8 35 19 31 7L30 3Q8 10 4 5 0 0-3 11-7 26-11 8L-12-1C-20 0-38 11-47 0Z"/><path fill="#ff5132" d="M-44-3Q-31 3-12-5L-9-4Q-31 9-44-3ZM-7-5q9-1 14 5L-4-3-8 6Z"/><path fill="#ffa447" d="M19 1 31-2 22 3Z"/></g>
+    <pattern id="chile" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path fill="#bb1424" d="M2 2 5 1 6 4 3 5ZM8 9l2-2 2 2-2 2Z"/><ellipse cx="3" cy="10" rx="1.2" ry="1.2" fill="#f4480e"/><path fill="#771126" d="M9 2l2 1-2 2ZM7 6l2 2-3 1Z"/><path fill="#ffdd2d" d="M1 6h3l-2 2Z"/></pattern>
+    <g id="maiz"><path fill="#ffc014" stroke="#9e4c17" stroke-width="1.4" d="M-8-4Q-8-8-2-8L5-7Q9-6 8-1L6 5Q1 9-6 5Z"/><path fill="#ffe34a" d="M-7-5Q-3-9 5-5L3 2-4 3Z"/><path fill="#ed7511" d="M5-5Q6 5-5 4 3 9 6 4Z"/><path fill="#fffdc6" d="M-6-5-1-6 2-5-4-3-5 0Z"/></g>
+    <pattern id="tinta" width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><ellipse cx="1.2" cy="1.2" rx="0.8" ry="0.8" fill="#075246"/></pattern>
+    <g id="cuchara"><path fill="#e51c30" stroke="#093f36" stroke-width="3.2" d="M-4 0-8-56Q-8-68 2-67 10-66 8-55L5 0Z"/><path fill="#930f25" d="M6-62 4-4H0Z"/><path fill="#ff9260" d="M-5-37Q-11-69 4-63-4-61-5-37Z"/></g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q17-9 68-9l84-4 39 4-15 2q27-1 37 9-21 8-66 8l13 3-86-1-47 2 13-4q-30-1-40-10Z"/>
+    <use href="#cuchara" transform="translate(145 61) rotate(48) scale(1.12 1.12)"/>
+    <path fill="#fff6cf" stroke="#093f36" stroke-width="3.2" d="M51 61 68 137q0 14 52 14t52-14l17-76Z"/>
+    <path fill="#eed5ac" d="M169 70q-7 65-61 79Q166 150 171 138L188 67Z"/>
+    <path fill="url(#tinta)" d="M178 64q-2 59-46 84l38-9 15-71Z"/>
+    <path fill="none" stroke="#d58941" stroke-width="1.8" d="M60 97q67 21 120-2M67 130q59 19 105-1"/>
+    <path fill="#158555" d="M58 83q62 24 124-1l-6 36q-52 19-111 0Z"/>
+    <path fill="#09624a" d="M163 89q-4 23-15 34l26-6 7-33Z"/>
+    <path fill="#fff8bc" d="M68 102l10-6 12 12-12 5Zm28 6 11-8 11 11-13 8Zm28 2 10-9 11 6-10 12Zm28-3 11-12 10 6-11 11Z"/>
+    <path fill="#f45026" d="M73 102l5-3 6 7-6 4Zm28 7 6-5 6 7-6 4Zm28 1 6-5 5 3-6 7Zm28-4 6-7 5 3-6 6Z"/>
+    <path fill="#fff" d="M60 75l6 5 8 55-4-6Z"/>
+    <ellipse cx="120" cy="61" rx="72" ry="17" fill="#fffbe6" stroke="#093f36" stroke-width="3.2"/>
+    <ellipse cx="120" cy="60" rx="67" ry="13" fill="#e98318"/>
+    <use href="#maiz" transform="translate(85 36) rotate(-19) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(99 38.47) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(113 38.8) rotate(19) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(127 36.69) rotate(-19) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(141 33.98) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(155 33.03) rotate(19) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(75 46) rotate(-19) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(88 47.65) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(101 47.87) rotate(19) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(114 46.46) rotate(-19) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(127 44.65) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(140 44.02) rotate(19) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(153 45.11) rotate(-19) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(166 46.97) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(63 57) rotate(-16) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(77 58.65) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(91 58.87) rotate(16) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(105 57.46) rotate(-16) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(119 55.65) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(133 55.02) rotate(16) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(147 56.11) rotate(-16) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(161 57.97) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(175 58.99) rotate(16) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(79 64) rotate(-20) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(93 65.15) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(107 65.31) rotate(20) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(121 64.32) rotate(-20) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(135 63.06) scale(0.93 0.93)"/>
+    <use href="#maiz" transform="translate(149 62.61) rotate(20) scale(1.02 1.02)"/>
+    <use href="#maiz" transform="translate(163 63.37) rotate(-20) scale(0.93 0.93)"/>
+    <path fill="#fff9bd" stroke="#9b581d" stroke-width="1.8" d="M60 56Q62 43 81 43 78 30 97 29q15-15 30 0 25-6 30 14 16-2 21 11-26 8-31 2-13-8-28 5l-27-7q-8 5-32 2Z"/>
+    <path fill="#ffde65" d="M63 54q19-8 30-5l-7-4q6-9 25-11-5 2-10 9l18 3q-12 8-27 6Z"/>
+    <path fill="url(#chile)" d="M66 51q34-44 78-21l26 20-22 3-39-6-20 11Z"/>
+    <use href="#salsa" transform="translate(125 58) rotate(4) scale(1.06 0.88)"/>
+    <path fill="#fffde6" d="M100 55q8-7 26-6-8-6-15-7 16-4 23 3 8 9 23 3-3 8-24 8l-12-2-14 5Z"/>
+    <path fill="url(#chile)" d="M91 54l28-12 33 6-13 8-34 5Z"/>
+    <use href="#limon" transform="translate(47 126) rotate(24) scale(1.15 1.15)"/>
+    <use href="#maiz" transform="translate(181 140) rotate(20) scale(1.1 1.1)"/>
+    <use href="#maiz" transform="translate(203 144) rotate(-16) scale(1.18 1.18)"/>
+    <use href="#maiz" transform="translate(191 131) rotate(15) scale(0.83 0.83)"/>
+    <path fill="#378e4d" d="M101 30l7-1-2 4 7 1-5 3-5-2ZM76 49l5-5 3 5-4 2ZM145 40l4-5 3 3-4 4Z"/>
+  </g>
+</svg>

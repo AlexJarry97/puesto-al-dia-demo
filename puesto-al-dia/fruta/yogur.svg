@@ -28,7 +28,7 @@
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
     <path fill="#093f36" d="M14 146q11-11 68-9l114-3-12 4q39 1 44 10l-22 4 7 3-95 4-35-2-36 2 9-4q-35 0-42-9Z"/>
-    <path fill="#f03423" stroke="#093f36" stroke-width="3" d="m146 62 52-51q7-7 13 0t-3 13l-55 45Z"/>
+    <path fill="#f03423" stroke="#093f36" stroke-width="3.2" d="m146 62 52-51q7-7 13 0t-3 13l-55 45Z"/>
     <path fill="#af1323" d="m149 63 62-49-2 6-56 46Z"/><path fill="#ffbd6c" d="M182 30q20-24 24-19l-8 5Z"/>
     <path fill="#eff9e9" stroke="#093f36" stroke-width="3.2" d="M48 54q72-28 144 0l-17 87q-7 11-55 11t-56-11Z"/>
     <g clip-path="url(#cristal)">
@@ -48,7 +48,7 @@
       <path fill="#0f786b" opacity=".27" d="m159 60-3 55-24 36 48-8 16-79Z"/>
       <path fill="url(#tinta)" d="M175 73q-4 46-31 76l32-7 17-74Z"/>
     </g>
-    <ellipse cx="120" cy="53" rx="73" ry="17" fill="#fffbea" stroke="#093f36" stroke-width="3"/>
+    <ellipse cx="120" cy="53" rx="73" ry="17" fill="#fffbea" stroke="#093f36" stroke-width="3.2"/>
     <ellipse cx="120" cy="53" rx="68" ry="13" fill="#ffb62d"/>
     <use href="#amarillo" transform="translate(74 42) rotate(-13)"/>
     <use href="#uva" transform="translate(99 32) scale(1.15)"/>

@@ -17,7 +17,7 @@
   </defs>
   <g stroke-linecap="round" stroke-linejoin="round">
     <path fill="#093f36" d="M14 147q19-13 98-8l71-3 36 6-11 1 19 5q-21 11-65 8l15 4-85-2-42 3 13-5q-33 1-49-9Z"/>
-    <path fill="#ffb44a" stroke="#093f36" stroke-width="3.3" d="M110 106l14-6 21 47q3 8-5 9-5 1-8-4Z"/>
+    <path fill="#ffb44a" stroke="#093f36" stroke-width="3.2" d="M110 106l14-6 21 47q3 8-5 9-5 1-8-4Z"/>
     <path fill="#fff3ac" d="m118 121 8-3 14 35-5-3Z"/>
     <path fill="#98431b" d="M118 119l12-3 10 26-9-16-7 5Z"/>
     <g transform="translate(104 69) rotate(-19)">
@@ -40,7 +40,7 @@
       <path fill="url(#polvo)" d="M-34 38Q-2 54 20 35l12-1Q6 56-9 51Z"/>
     </g>
     <g transform="translate(59 119) rotate(20)">
-      <path fill="#1e9442" stroke="#093f36" stroke-width="3.4" d="M-39 0q5 38 41 38 31-3 37-38L3-12Z"/>
+      <path fill="#1e9442" stroke="#093f36" stroke-width="3.2" d="M-39 0q5 38 41 38 31-3 37-38L3-12Z"/>
       <path fill="#96cf28" d="M-36 7Q-3 53 35 7 26 30 2 33-25 32-36 7Z"/>
       <path fill="#ffffbd" stroke="#093f36" stroke-width="2.1" d="M-38 0 1-11 38 0C29 39-27 39-38 0Z"/>
       <path fill="#c0dd27" d="M-34 1-4-7-22 16Zm15 17L-4-3-6 24ZM-3 25 0-4 11 23Zm17-3L4-5 27 13Zm14-12L7-7 34 1Z"/>

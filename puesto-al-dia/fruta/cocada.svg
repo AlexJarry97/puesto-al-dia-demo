@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <pattern id="fibra" width="19" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(17)"><path fill="#fff6cf" d="M0 1 7 4 3 5ZM11 0l5 3-6 4 2-3ZM2 8l4 5-4-1Zm12 3 4-3-2 5Z"/><path fill="#9c431b" d="M7 3l4 2-6 3ZM6 11l3-2 5 3-4-1ZM16 3l2 1-3 2Z"/></pattern>
+    <pattern id="tostado" width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><ellipse cx="1.2" cy="1.2" rx="0.76" ry="0.76" fill="#a33914"/></pattern>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q17-9 68-9l84-4 39 4-15 2q27-1 37 9-21 8-66 8l13 3-86-1-47 2 13-4q-30-1-40-10Z"/>
+    <g transform="translate(94 66) rotate(-22)">
+    <path fill="#9d4821" stroke="#093f36" stroke-width="3.2" d="M-59-8C-58 68 37 89 60-4L1-32Z"/>
+    <path fill="#623222" d="M-47 23Q14 73 56 1 20 95-47 23Z"/>
+    <path fill="url(#tostado)" d="M-47 4Q-15 41 50 11 33 59-9 45Z"/>
+    <path fill="none" stroke="#da8240" stroke-width="2" d="M-54-1q0 19 15 29m-4-13 11 12m8-5 9 12"/>
+    <ellipse cx="0" cy="-8" rx="60" ry="31" fill="#fffde7" stroke="#093f36" stroke-width="3.2"/>
+    <ellipse cx="1" cy="-9" rx="40" ry="18" fill="#dfc493" stroke="#9f591f" stroke-width="2.1"/>
+    <path fill="#f8efd0" d="M-37-4q25-16 69-13 8 9 1 16-31 16-70-3Z"/>
+    <path fill="#fff" d="M-53-15Q-34-41 16-34-26-31-53-15Z"/></g>
+    <g transform="translate(161 90) rotate(4)">
+    <path fill="#ce1544" stroke="#093f36" stroke-width="3.2" d="M-43 5q-2-15 7-17-1-11 12-14 6-14 19-10 6-6 16 1 16-3 19 11 11 1 11 14 11 14 0 26-3 11-34 12-27 3-46-9Z"/>
+    <path fill="#fc7595" d="M-41 3q1-10 7-13 2-10 12-13 8-13 19-10 12-3 20 4 12-3 18 16 0 18-24 28-36 10-50-4Z"/>
+    <path fill="#ffcdc3" d="M-34-5q8-25 35-24l15 9q-16-2-28 8l8-2-13 9-7-2-9 11Z"/>
+    <path fill="url(#fibra)" d="M-39 2Q-24-42 13-30 41-26 42 4 34 22 11 22-25 32-39 2Z"/>
+    <path fill="none" stroke="#fff9bd" stroke-width="2.4" d="M-32-7l9-8m-3 12 6-6m7-10 10-3m6 10 9-3m-18 24 9-6"/></g>
+    <g transform="translate(70 120) rotate(2)">
+    <path fill="#d57220" stroke="#093f36" stroke-width="3.2" d="M-43 5q-2-15 7-17-1-11 12-14 6-14 19-10 6-6 16 1 16-3 19 11 11 1 11 14 11 14 0 26-3 11-34 12-27 3-46-9Z"/>
+    <path fill="#ffcd57" d="M-41 3q1-10 7-13 2-10 12-13 8-13 19-10 12-3 20 4 12-3 18 16 0 18-24 28-36 10-50-4Z"/>
+    <path fill="#fff7c6" d="M-34-5q8-25 35-24l15 9q-16-2-28 8l8-2-13 9-7-2-9 11Z"/>
+    <path fill="url(#fibra)" d="M-39 2Q-24-42 13-30 41-26 42 4 34 22 11 22-25 32-39 2Z"/>
+    <path fill="none" stroke="#fff9bd" stroke-width="2.4" d="M-32-7l9-8m-3 12 6-6m7-10 10-3m6 10 9-3m-18 24 9-6"/></g>
+    <g transform="translate(129 130) rotate(2)">
+    <path fill="#f9ac35" stroke="#093f36" stroke-width="3.2" d="M-43 5q-2-15 7-17-1-11 12-14 6-14 19-10 6-6 16 1 16-3 19 11 11 1 11 14 11 14 0 26-3 11-34 12-27 3-46-9Z"/>
+    <path fill="#fff7de" d="M-41 3q1-10 7-13 2-10 12-13 8-13 19-10 12-3 20 4 12-3 18 16 0 18-24 28-36 10-50-4Z"/>
+    <path fill="#ffffff" d="M-34-5q8-25 35-24l15 9q-16-2-28 8l8-2-13 9-7-2-9 11Z"/>
+    <path fill="url(#fibra)" d="M-39 2Q-24-42 13-30 41-26 42 4 34 22 11 22-25 32-39 2Z"/>
+    <path fill="none" stroke="#fff9bd" stroke-width="2.4" d="M-32-7l9-8m-3 12 6-6m7-10 10-3m6 10 9-3m-18 24 9-6"/></g>
+    <path fill="#f7faf2" stroke="#874828" stroke-width="1.9" d="M177 139l26-16-4 11-14 9 20-6 3 5-28 7Zm-10 12 6-7 4 4Z"/>
+  </g>
+</svg>

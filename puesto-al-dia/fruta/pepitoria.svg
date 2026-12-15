@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <pattern id="azucar" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><ellipse cx="1.2" cy="1.2" rx="0.94" ry="0.94" fill="#fffbea"/></pattern>
+    <g id="semilla"><path fill="#499438" stroke="#093f36" stroke-width="1.75" d="M-13 0Q-3-11 9-5L15 0Q5 7-4 6Z"/><path fill="#b7de40" d="M-10 0Q3-7 11-1L0 0-4 3Z"/></g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q17-9 68-9l84-4 39 4-15 2q27-1 37 9-21 8-66 8l13 3-86-1-47 2 13-4q-30-1-40-10Z"/>
+    <g transform="translate(106 60) rotate(-18) scale(1.06 1.1)">
+    <path fill="#e36b18" stroke="#093f36" stroke-width="3.2" d="M-80-24Q-73 53 2 54 67 52 81-23Z"/>
+    <path fill="#874222" d="M-74-20Q-56 50 2 48 65 42 76-20Z"/>
+    <use href="#semilla" transform="translate(-67.91 0.86) rotate(158.47) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-59.63 14.49) rotate(144.78) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-47.97 26) rotate(131.08) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-33.58 34.71) rotate(117.39) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-17.28 40.15) rotate(103.69) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(0 42) rotate(90) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(17.28 40.15) rotate(76.31) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(33.58 34.71) rotate(62.61) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(47.97 26) rotate(48.92) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(59.63 14.49) rotate(35.22) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(67.91 0.86) rotate(21.53) scale(1.17 1.2)"/>
+    <path fill="#ffbd1f" stroke="#093f36" stroke-width="3.2" d="M-80-24Q-62 31 0 29 61 30 81-24Z"/>
+    <path fill="#e36b18" d="M-69-16Q-10 56 74-18 50 28 0 27-53 25-69-16Z"/>
+    <path fill="none" stroke="#fffde6" stroke-width="2.7" d="M-67-18H58M-59-13H-4"/>
+    <path fill="url(#azucar)" d="M-56-8Q6 42 61-9L6 4Z"/></g>
+    <g transform="translate(136 104) rotate(11) scale(1.09 0.95)">
+    <path fill="#b41148" stroke="#093f36" stroke-width="3.2" d="M-80-24Q-73 53 2 54 67 52 81-23Z"/>
+    <path fill="#874222" d="M-74-20Q-56 50 2 48 65 42 76-20Z"/>
+    <use href="#semilla" transform="translate(-67.91 0.86) rotate(158.47) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-59.63 14.49) rotate(144.78) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-47.97 26) rotate(131.08) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-33.58 34.71) rotate(117.39) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(-17.28 40.15) rotate(103.69) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(0 42) rotate(90) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(17.28 40.15) rotate(76.31) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(33.58 34.71) rotate(62.61) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(47.97 26) rotate(48.92) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(59.63 14.49) rotate(35.22) scale(1.17 1.2)"/>
+    <use href="#semilla" transform="translate(67.91 0.86) rotate(21.53) scale(1.17 1.2)"/>
+    <path fill="#f64370" stroke="#093f36" stroke-width="3.2" d="M-80-24Q-62 31 0 29 61 30 81-24Z"/>
+    <path fill="#b41148" d="M-69-16Q-10 56 74-18 50 28 0 27-53 25-69-16Z"/>
+    <path fill="none" stroke="#fffde6" stroke-width="2.7" d="M-67-18H58M-59-13H-4"/>
+    <path fill="url(#azucar)" d="M-56-8Q6 42 61-9L6 4Z"/></g>
+    <use href="#semilla" transform="translate(48 129) rotate(-28) scale(1.08 1.08)"/>
+    <use href="#semilla" transform="translate(67 143) rotate(10) scale(0.9 0.9)"/>
+    <use href="#semilla" transform="translate(161 144) rotate(-12) scale(0.85 0.85)"/>
+  </g>
+</svg>

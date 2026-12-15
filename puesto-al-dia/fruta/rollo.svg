@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <pattern id="rombos" width="13" height="11" patternUnits="userSpaceOnUse"><path d="M0 5.5 6.5 0 13 5.5 6.5 11Z" fill="none" stroke="#bc6a23" stroke-width=".9"/></pattern>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q17-9 68-9l84-4 39 4-15 2q27-1 37 9-21 8-66 8l13 3-86-1-47 2 13-4q-30-1-40-10Z"/>
+    <g transform="translate(110 62) rotate(-26) scale(1.07 1)">
+    <path fill="#ffc85f" stroke="#093f36" stroke-width="3.2" d="M-65-23 59-23Q88-20 82 8 78 23 63 23H-65Z"/>
+    <path fill="#fff2a9" d="M-58-21 57-21Q71-21 77-13L-61 2Z"/>
+    <path fill="#de7724" d="M-57 16Q59 20 82-4 81 19 65 21H-56Z"/>
+    <path fill="url(#rombos)" d="M-59-22 58-22Q80-20 80 3 76 19 64 21H-59Z"/>
+    <path fill="none" stroke="#fff8ce" stroke-width="2.4" d="M-42-15H54m6 0h7"/>
+    <ellipse cx="-62" cy="0" rx="20" ry="23" fill="#963416" stroke="#093f36" stroke-width="2.6"/>
+    <ellipse cx="-62" cy="0" rx="17" ry="20" fill="#ffe183" stroke="#74311e" stroke-width="1.8"/>
+    <ellipse cx="-62" cy="0" rx="15" ry="17" fill="#ad4616"/>
+    <path fill="none" stroke="#ffcc6a" stroke-width="3" d="M-71 12Q-52 18-51 2q1-13-10-14-13 1-10 13t11 6q6-5 0-8l-4 2"/>
+    <path fill="#fff3be" d="M-74 1q-1-13 12-16l-7 5Z"/></g>
+    <g transform="translate(127 95) rotate(-18) scale(1.14 1.04)">
+    <path fill="#ffc85f" stroke="#093f36" stroke-width="3.2" d="M-65-23 59-23Q88-20 82 8 78 23 63 23H-65Z"/>
+    <path fill="#fff2a9" d="M-58-21 57-21Q71-21 77-13L-61 2Z"/>
+    <path fill="#de7724" d="M-57 16Q59 20 82-4 81 19 65 21H-56Z"/>
+    <path fill="url(#rombos)" d="M-59-22 58-22Q80-20 80 3 76 19 64 21H-59Z"/>
+    <path fill="none" stroke="#fff8ce" stroke-width="2.4" d="M-42-15H54m6 0h7"/>
+    <ellipse cx="-62" cy="0" rx="20" ry="23" fill="#963416" stroke="#093f36" stroke-width="2.6"/>
+    <ellipse cx="-62" cy="0" rx="17" ry="20" fill="#ffe183" stroke="#74311e" stroke-width="1.8"/>
+    <ellipse cx="-62" cy="0" rx="15" ry="17" fill="#ad4616"/>
+    <path fill="none" stroke="#ffcc6a" stroke-width="3" d="M-71 12Q-52 18-51 2q1-13-10-14-13 1-10 13t11 6q6-5 0-8l-4 2"/>
+    <path fill="#fff3be" d="M-74 1q-1-13 12-16l-7 5Z"/></g>
+    <g transform="translate(124 121) rotate(-8) scale(1.06 1)">
+    <path fill="#ffc85f" stroke="#093f36" stroke-width="3.2" d="M-65-23 59-23Q88-20 82 8 78 23 63 23H-65Z"/>
+    <path fill="#fff2a9" d="M-58-21 57-21Q71-21 77-13L-61 2Z"/>
+    <path fill="#de7724" d="M-57 16Q59 20 82-4 81 19 65 21H-56Z"/>
+    <path fill="url(#rombos)" d="M-59-22 58-22Q80-20 80 3 76 19 64 21H-59Z"/>
+    <path fill="none" stroke="#fff8ce" stroke-width="2.4" d="M-42-15H54m6 0h7"/>
+    <ellipse cx="-62" cy="0" rx="20" ry="23" fill="#963416" stroke="#093f36" stroke-width="2.6"/>
+    <ellipse cx="-62" cy="0" rx="17" ry="20" fill="#ffe183" stroke="#74311e" stroke-width="1.8"/>
+    <ellipse cx="-62" cy="0" rx="15" ry="17" fill="#ad4616"/>
+    <path fill="none" stroke="#ffcc6a" stroke-width="3" d="M-71 12Q-52 18-51 2q1-13-10-14-13 1-10 13t11 6q6-5 0-8l-4 2"/>
+    <path fill="#fff3be" d="M-74 1q-1-13 12-16l-7 5Z"/></g>
+    <path fill="#b44419" stroke="#093f36" stroke-width="2.5" d="M22 145q11-10 24-12l6-2q14-15 18-4-2 9 18 14-12 11-43 10Z"/>
+    <path fill="#fa8e21" d="M29 143q15-6 19-7l16-10-1 8 12 7q-38-4-46 2Z"/>
+    <path fill="#fff0a2" d="M43 140l15-7-3 4Z"/>
+  </g>
+</svg>

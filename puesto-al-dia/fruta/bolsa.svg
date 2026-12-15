@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" width="240" height="170">
+  <defs>
+    <pattern id="tostado" width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><ellipse cx="1.2" cy="1.2" rx="0.76" ry="0.76" fill="#a33914"/></pattern>
+    <pattern id="chile" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><path fill="#bb1424" d="M2 2 5 1 6 4 3 5ZM8 9l2-2 2 2-2 2Z"/><ellipse cx="3" cy="10" rx="1.2" ry="1.2" fill="#f4480e"/><path fill="#771126" d="M9 2l2 1-2 2ZM7 6l2 2-3 1Z"/><path fill="#ffdd2d" d="M1 6h3l-2 2Z"/></pattern>
+    <g id="limon"><path fill="#148757" stroke="#093f36" stroke-width="3.2" d="M-31-3 1-9 31-3Q29 24 1 27-24 26-31-3Z"/><path fill="#99d136" d="M-29 0Q-13 37 21 11 11 27-6 23-25 20-29 0Z"/><path fill="#fffcc2" stroke="#093f36" stroke-width="1.8" d="M-29-3 0-9 30-3C20 24-17 27-29-3Z"/><path fill="#c8df20" d="M-25-2-6-5-17 9ZM-15 10-4-3-5 14ZM-2 15 0-4 7 13ZM10 12 4-4 19 6ZM21 4 8-5 26-2Z"/><path fill="#86b72f" d="M-13 9-8 4-8 12ZM3 9l2 3-5 1Zm13-4-6 4-2-6Z"/><path fill="#fff" d="M-22 0-9-4-18 1Z"/></g>
+    <pattern id="sombra" width="4.2" height="4.2" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><ellipse cx="1.2" cy="1.2" rx="0.8" ry="0.8" fill="#98132d"/></pattern>
+    <g id="salsa"><path fill="#da1428" stroke="#811329" stroke-width="1.9" d="M-47-7C-31 8-17-16-2-8 9-4 14 1 25-2L48-9 46-1Q39-1 38 8 35 19 31 7L30 3Q8 10 4 5 0 0-3 11-7 26-11 8L-12-1C-20 0-38 11-47 0Z"/><path fill="#ff5132" d="M-44-3Q-31 3-12-5L-9-4Q-31 9-44-3ZM-7-5q9-1 14 5L-4-3-8 6Z"/><path fill="#ffa447" d="M19 1 31-2 22 3Z"/></g>
+    <g id="cacahuate"><path fill="#f5a229" stroke="#093f36" stroke-width="2.4" d="M-20 0Q-20-13-8-11L1-8Q17-12 19-2 22 11 8 11L-1 7-9 9Q-19 9-20 0Z"/><path fill="#ffcf58" d="M-18 3Q-20-10-9-10L3-6Q18-9 17 2 10-1 2 3L-6 1Z"/><path fill="#c46823" d="M-16 6Q-8 7-1 4 11 10 17 3 15 10 6 9L-1 6-8 8Z"/><path fill="#fff0a4" d="M-17-2Q-16-10-7-8L-12-5ZM7-5Q13-8 16-1Z"/><path fill="none" stroke="#b4581b" stroke-width="1.2" d="M-10-4l2 9m4-9 2 7m5-6 2 9m4-10 3 10M-15 2q5-4 13-2T15 1"/></g>
+    <g id="pepino"><ellipse cx="0" cy="1" rx="16" ry="13" fill="#16844a" stroke="#093f36" stroke-width="2.4"/><ellipse cx="0" cy="-1" rx="14" ry="10" fill="#aadb3e"/><ellipse cx="0" cy="-1" rx="10" ry="8" fill="#ebf88b"/><path fill="#8fbe37" d="M-3-3Q0-11 3-3L0-1ZM-2 0Q-6 6-9 1ZM2 0Q9 0 7 4Z"/><path fill="#ffffde" d="M-13-3Q-9-10-3-9Z"/></g>
+    <g id="roja"><path fill="#da1837" stroke="#6b1d24" stroke-width="2.1" d="M-6-18Q2-24 7-18L6 15Q-2 22-7 14Z"/><ellipse cx="0.4" cy="-17" rx="6" ry="3" fill="#ff6843" stroke="#9b142b" stroke-width="1.3"/><ellipse cx="0" cy="-17" rx="3" ry="1.3" fill="#69182b"/><path fill="#ff6337" d="M-5-14-2-12-4 13Z"/><path fill="url(#chile)" d="M0-12H6V13H0Z"/></g>
+    <g id="frita"><path fill="#ffab13" stroke="#8a3417" stroke-width="2.2" d="M-20 10Q-13-5 0-20L21 9Q8 17-20 10Z"/><path fill="#ffdd39" d="M-18 9 0-17 10 4Z"/><path fill="#f45f14" d="M6-8 19 8 1 12-13 9 11 6Z"/><path fill="#fff89a" d="M-14 6-1-14-5-5Z"/><path fill="url(#tostado)" d="M-10 7 0-14 14 7Z"/></g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#093f36" d="M14 147q17-9 68-9l84-4 39 4-15 2q27-1 37 9-21 8-66 8l13 3-86-1-47 2 13-4q-30-1-40-10Z"/>
+    <path fill="#ffbd20" stroke="#093f36" stroke-width="3.2" d="M49 34 64 40 79 32 89 38 101 31 117 37 131 32 141 36 158 29 168 37 193 32 185 77 55 71Z"/>
+    <path fill="#933219" d="M51 39 97 49 185 35 184 75 58 80Z"/>
+    <use href="#frita" transform="translate(81 43) rotate(-31) scale(1.38 1.38)"/>
+    <use href="#roja" transform="translate(99 36) rotate(-15) scale(1.28 1.28)"/>
+    <use href="#frita" transform="translate(155 45) rotate(22) scale(1.48 1.48)"/>
+    <use href="#pepino" transform="translate(132 37) rotate(6) scale(1.22 1.22)"/>
+    <use href="#roja" transform="translate(171 42) rotate(35) scale(1.11 1.11)"/>
+    <use href="#frita" transform="translate(118 49) rotate(-3) scale(1.32 1.32)"/>
+    <use href="#cacahuate" transform="translate(145 61) rotate(-4) scale(0.87 0.87)"/>
+    <use href="#pepino" transform="translate(81 59) rotate(-25) scale(1.08 1.08)"/>
+    <use href="#salsa" transform="translate(121 60) rotate(-6) scale(1.14 0.98)"/>
+    <path fill="#e21f32" stroke="#093f36" stroke-width="3.2" d="M41 55 54 61 69 56 80 66 99 61 113 69 127 64 141 67 164 59 172 62 193 50 182 97 189 142 173 140 164 147 142 143 132 150 112 145 96 152 83 144 64 149 43 142 53 91Z"/>
+    <path fill="#fe5932" d="M44 60 65 65l10 54 6 26-19 1-16-6 10-40Z"/>
+    <path fill="#ab1229" d="M172 64 191 54 180 100 187 141 172 138 160 143 154 125Z"/>
+    <path fill="#ffb017" d="m48 67 83 17 55-16-4 32 1 22-70 10-58-11 1-30Z"/>
+    <path fill="#ffda36" d="M51 76q49 14 93 7L66 111 58 86 63 102 55 91Z"/>
+    <path fill="url(#sombra)" d="M155 86 184 69 180 103 185 130 163 141 161 113Z"/>
+    <path fill="none" stroke="#9a1430" stroke-width="1.8" d="M47 136q62 13 136-4M56 76l8 48M177 74l-7 38"/>
+    <path fill="#fff1a9" d="M49 64l14 3-7 4 4 11ZM58 107l5 12-9 14Z"/>
+    <use href="#frita" transform="translate(114 102) rotate(23) scale(1.18 1.18)"/>
+    <use href="#frita" transform="translate(123 106) rotate(49) scale(0.99 0.99)"/>
+    <use href="#frita" transform="translate(44 134) rotate(-18) scale(1.12 1.12)"/>
+    <use href="#roja" transform="translate(67 141) rotate(69) scale(0.93 0.93)"/>
+    <use href="#pepino" transform="translate(195 126) rotate(-29) scale(1.32 1.32)"/>
+    <use href="#limon" transform="translate(176 130) rotate(8) scale(1.05 1.05)"/>
+    <path fill="url(#chile)" d="M76 38 115 27 142 47 166 43 159 60 82 55Z"/>
+  </g>
+</svg>
