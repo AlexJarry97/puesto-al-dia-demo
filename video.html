@@ -13,8 +13,10 @@ nav{align-items:center;gap:6px}button,a{font-size:15px;padding:10px 11px}section
 .volver{display:inline-block;margin:2px 6px 8px 0;background:#ffd76d;color:#103d32;border-color:#103d32}
 a:hover,button:hover{background:#ffe7a3;color:#103d32}details{font-size:16px}
 @media(max-width:720px){.dos{grid-template-columns:1fr;gap:12px}section{font-size:16px}button{font-size:14px;padding:8px 4px}}
+.entradilla{font-size:clamp(15px,1.55vw,17px);line-height:1.38;margin:0 0 15px;padding-left:13px;border-left:4px solid #cf4a28;text-wrap:pretty}
 </style></head>
 <body><main><header><img src="./logo/puesto.svg" alt=""><div><h1>Puesto al Día<b>.</b></h1><p>La frutera leonesa</p></div><small><strong>CoDi vía pey</strong><br>1 min 24 s</small></header>
+<p class="entradilla">Los dos vasos de Vero son una simulación de $90 MXN. En una prueba privada aparte, un voluntario autorizó <b>$0.01 MXN</b> por CoDi, sin comprar productos. La API de pey confirmó el pago y el plugin verificó el folio y el importe.</p>
 <video id="pelicula" controls playsinline preload="metadata" poster="media/leon.jpg" src="media/puesto-al-dia.mp4" aria-label="Comercial de Puesto al Día con subtítulos integrados"></video>
 <nav aria-label="Saltar a una escena">
 <button data-s="0"><span>0:00</span>En León</button>
@@ -26,7 +28,7 @@ a:hover,button:hover{background:#ffe7a3;color:#103d32}details{font-size:16px}
 <a href="media/puesto-al-dia.mp4" download>Descargar video</a></nav>
 <section>
 <div class="dos">
-<p><strong>Un centavo real</strong>El plugin de WordPress solicitó un QR de CoDi vía pey desde AWS. Estas capturas muestran el mismo cobro antes y después de recargar. Protegimos el QR, resumimos la espera y recreamos la autorización en el teléfono.</p>
+<p><strong>Un centavo real</strong>El plugin de WordPress solicitó un QR de CoDi vía pey desde AWS. Al recargar, el plugin mostró el mismo folio y desactivó la opción de emitir otro código. Protegimos el QR, resumimos la espera y recreamos la autorización en el teléfono.</p>
 <p><strong>Dos vasos de práctica</strong>Los caldos de oso de Vero son un ejemplo sin dinero. Dos vasos de $45 suman $90. Al descontar $41 de costo y sin otros gastos, el margen estimado es de $49 MXN.</p>
 </div>
 <a class="volver" href="./">Probar el pedido de Vero</a>
