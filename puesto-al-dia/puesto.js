@@ -1278,7 +1278,7 @@ window.padFichaQR = padFichaQR;
         <div class="pd-qty"><span>Cantidad</span><div>${q('less','minus','Quitar una unidad',quantity<=1)}<output aria-label="Unidades">${quantity}</output>${q('more','plus','Agregar una unidad',quantity>=9)}</div></div>
         <div class="pd-total">Total ${amount(quantity*bill()[2])}</div>
         ${button('create','Crear pedido '+icon('arrow'),'main',ready?'':'disabled')}
-        ${button('showqr','Ver ficha con QR','link',ready?'':'disabled')}</div>`;
+        ${button('showqr','Ver QR del pedido · Sin cobro','link',ready?'':'disabled')}</div>`;
     }
     function ficha(){
       const v=bill();
@@ -1299,7 +1299,7 @@ window.padFichaQR = padFichaQR;
         <div class="mx-sticker"><span>${image(v[3])}</span><div><h2 id="mx-q-title">${safe(label)}</h2><strong>${safe(detail)}</strong></div></div>
         <div class="mx-modes" role="group" aria-label="Estilo del QR">${estilos.map((s,i)=>`<button type="button" data-mode="${s}" ${!short&&!i?'hidden':''}>${['Ilustrado','Al centro','Clásico'][i]}</button>`).join('')}</div>
         <div class="mx-code" aria-hidden="true"></div>
-        <p>Escanea para ver tu pedido. <b>Sin cobro.</b></p>
+        <p><b>Este QR solo muestra el pedido.</b> El cobro privado de $0.01 MXN usó otro QR de CoDi.</p>
         <small>Si tu cámara no lo lee, elige Clásico.</small>`;
       const draw=mode=>{
         const slot=dlg.querySelector('.mx-code');

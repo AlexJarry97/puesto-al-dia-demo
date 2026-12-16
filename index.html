@@ -79,8 +79,8 @@ body { margin:0; background:#f8f7ef; }
   </div>
   <div class="pd-distincion">
     <div class="pd-wrap">
-      <p><b>Pedido simulado</b> Los dos vasos de Vero suman $90 MXN de práctica. Aquí no se cobra.</p>
-      <p><b>Prueba privada de CoDi</b> Un voluntario autorizó un pago de prueba de $0.01 MXN, sin compra de productos. La API de pey confirmó el pago. El plugin verificó el folio y el importe.</p>
+      <p><b>QR del pedido · Práctica</b> La ficha solo muestra texto. Los dos vasos de Vero suman $90 MXN y aquí no se cobran.</p>
+      <p><b>QR de cobro · Prueba privada</b> Con otro QR, un voluntario pagó $0.01 MXN por CoDi sin comprar productos. La API de pey confirmó el pago. El plugin verificó el folio y el importe.</p>
     </div>
   </div>
   <dialog class="pd-guide" id="guia" aria-labelledby="guia-titulo">
@@ -98,7 +98,7 @@ body { margin:0; background:#f8f7ef; }
       <p><b>Abrir en WordPress</b> inicia una sesión temporal de Playground en otra pestaña. Ahí puedes repetir la práctica desde cero.</p>
       <h3>Ensaya CoDi por separado</h3>
       <p>En <b>CoDi</b>, simula la emisión de $0.01 MXN. Elige <b>Sin respuesta</b> y después <b>Consultar estado</b> para recuperar el resultado sin repetir el cobro.</p>
-      <p class="pd-proof"><b>¿Qué se probó en privado?</b> El plugin pidió un QR CoDi a la API de pey a través del servidor en AWS. Un voluntario autorizó un centavo de prueba en su aplicación bancaria. La API confirmó el pago y el plugin comprobó el folio y el importe. Al recargar, mostró la misma confirmación. Aquí tanto el pedido como el centavo son simulados. No se genera un QR ni se contacta al banco.</p>
+      <p class="pd-proof"><b>¿Qué se probó en privado?</b> El plugin pidió un QR CoDi a la API de pey a través del servidor en AWS. Un voluntario autorizó un centavo de prueba en su aplicación bancaria. La API confirmó el pago y el plugin comprobó el folio y el importe. Al recargar, mostró la misma confirmación. Aquí tanto el pedido como el centavo son simulados. Aquí no se genera un QR de cobro ni se contacta al banco.</p>
     </form>
   </dialog>
 </aside>
